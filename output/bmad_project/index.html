@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --font-sans: "Inter", sans-serif;
+        --font-serif: "Playfair Display", serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #07090f;
+        color: #f8fafc;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+
+      /* Full-bleed World Scenes (NO static PPT box wrapper!) */
+      .world {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        opacity: 0;
+      }
+
+      /* Cinematic Light-Streak Whip Transition (fires at major world cuts) */
+      #whip-streak {
+        position: absolute;
+        top: -100px;
+        left: 0;
+        width: 520px;
+        height: 1280px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), rgba(139, 92, 246, 0.35), transparent);
+        transform: skewX(-18deg);
+        pointer-events: none;
+        z-index: 90;
+        opacity: 0;
+      }
+
+      /* Subtle top progress ribbon across full width */
+      #top-progress {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 5px;
+        width: 0%;
+        background: linear-gradient(90deg, #8b5cf6, #38bdf8, #22c55e, #f59e0b);
+        z-index: 80;
+      }
+
+      /* Animated SVG beams */
+      .beam {
+        fill: none;
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-dasharray: 100 120;
+        stroke-dashoffset: 110;
+      }
+
+      /* ============================================================
+         WORLD 1: CINEMATIC HOOK (0.0s - 10.2s) — Obsidian + 3D Grid
+         ============================================================ */
+      #w1 {
+        background: radial-gradient(circle at 28% 35%, #191336 0%, #07090f 70%);
+      }
+      .persp-floor {
+        position: absolute;
+        left: -200px;
+        right: -200px;
+        bottom: -260px;
+        height: 620px;
+        background-image:
+          repeating-linear-gradient(0deg, rgba(139, 92, 246, 0.16) 0 1px, transparent 1px 64px),
+          repeating-linear-gradient(90deg, rgba(139, 92, 246, 0.16) 0 1px, transparent 1px 64px);
+        transform: perspective(750px) rotateX(62deg);
+      }
+      .w1-grid {
+        position: relative;
+        z-index: 10;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        height: 100%;
+        padding: 76px 84px 140px;
+        gap: 64px;
+        align-items: center;
+      }
+      .speaker-frame-cinematic {
+        position: relative;
+        width: 100%;
+        height: 760px;
+        border-radius: 32px;
+        overflow: hidden;
+        border: 2px solid rgba(167, 139, 250, 0.55);
+        box-shadow: 0 36px 90px rgba(0, 0, 0, 0.75), 0 0 60px rgba(139, 92, 246, 0.25);
+        background: #0d1018;
+      }
+      .cover-vid {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 24%;
+      }
+      .tag-kicker {
+        display: inline-block;
+        padding: 10px 20px;
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      /* ============================================================
+         WORLD 2: WARM EDITORIAL PAPER / VOX STYLE (10.2s - 50.8s)
+         ============================================================ */
+      #w2 {
+        background: #f5f0e6;
+        color: #111318;
+      }
+      .paper-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(17, 19, 24, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(17, 19, 24, 0.05) 1px, transparent 1px);
+        background-size: 56px 56px;
+      }
+      .w2-inner {
+        position: relative;
+        z-index: 10;
+        padding: 72px 96px 140px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .editorial-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 56px;
+        margin-top: 40px;
+        align-items: stretch;
+      }
+      .ed-card {
+        background: #ffffff;
+        border: 2.5px solid #111318;
+        border-radius: 24px;
+        padding: 36px;
+        box-shadow: 10px 10px 0px #111318;
+      }
+      .drift-bar-row {
+        margin-top: 22px;
+      }
+      .drift-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 21px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+      .drift-track {
+        height: 20px;
+        border-radius: 999px;
+        background: #e5e0d5;
+        overflow: hidden;
+      }
+
+      /* ============================================================
+         WORLD 3: FULL-BLEED MONKEY AK-47 TAKEOVER (50.8s - 58.8s)
+         ============================================================ */
+      #w3 {
+        background: #080406;
+      }
+      .w3-vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 45%, rgba(239, 68, 68, 0.08) 25%, rgba(12, 2, 4, 0.88) 95%);
+        z-index: 5;
+      }
+      .w3-hud {
+        position: absolute;
+        inset: 44px 64px 136px;
+        border: 3px solid rgba(239, 68, 68, 0.78);
+        border-radius: 28px;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 34px 42px;
+      }
+
+      /* ============================================================
+         WORLD 4A: COBALT BLUEPRINT RAM OVERFLOW (58.8s - 86.3s)
+         ============================================================ */
+      #w4a {
+        background: linear-gradient(155deg, #0b2247 0%, #07142b 100%);
+        color: #f8fafc;
+      }
+      .bp-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(56, 189, 248, 0.09) 1px, transparent 1px);
+        background-size: 48px 48px;
+      }
+
+      /* ============================================================
+         WORLD 4B: CRISP SWISS WHITE .MD FILE SYSTEM (86.3s - 118.4s)
+         ============================================================ */
+      #w4b {
+        background: #ffffff;
+        color: #0f172a;
+      }
+      .swiss-file {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 26px;
+        border-radius: 16px;
+        background: #f8fafc;
+        border-left: 8px solid #7c3aed;
+        border-top: 1.5px solid #e2e8f0;
+        border-right: 1.5px solid #e2e8f0;
+        border-bottom: 1.5px solid #e2e8f0;
+        margin-top: 14px;
+        font-family: var(--font-mono);
+        font-size: 23px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .swiss-step {
+        background: #0f172a;
+        color: #ffffff;
+        border-radius: 18px;
+        padding: 24px 22px;
+      }
+
+      /* ============================================================
+         WORLD 5: APPLE KEYNOTE OBSIDIAN 4 BMAD STAGES (118.4s - 136.5s)
+         ============================================================ */
+      #w5 {
+        background: #06070b;
+        color: #ffffff;
+      }
+      .conic-beam {
+        position: absolute;
+        top: -80px;
+        left: 260px;
+        width: 1400px;
+        height: 900px;
+        background: conic-gradient(from 180deg at 50% 0%, transparent 32%, rgba(139, 92, 246, 0.16) 48%, rgba(56, 189, 248, 0.14) 52%, transparent 68%);
+        filter: blur(45px);
+      }
+      .bmad-grid-v3 {
+        position: relative;
+        z-index: 10;
+        display: grid;
+        grid-template-columns: 1fr 48px 1fr 48px 1fr 48px 1fr;
+        align-items: stretch;
+        margin-top: 38px;
+      }
+      .mono-stage {
+        background: rgba(19, 24, 38, 0.92);
+        border: 2px solid rgba(255, 255, 255, 0.14);
+        border-radius: 24px;
+        padding: 30px 26px;
+        min-height: 410px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      /* ============================================================
+         WORLD 6: VICE-CITY GTA 6 SUNSET SPLIT (136.5s - 166.4s)
+         ============================================================ */
+      #w6 {
+        background: linear-gradient(135deg, #1b052b 0%, #5b1865 48%, #c93b6b 100%);
+        color: #ffffff;
+      }
+
+      /* ============================================================
+         WORLD 7A: EDITORIAL PIVOT WITH GRADED SPEAKER (166.4s - 174.4s)
+         ============================================================ */
+      #w7a {
+        background: #f5f0e6;
+        color: #111318;
+      }
+
+      /* ============================================================
+         WORLD 7B: LASER-CYAN CI ARCHITECTURE (174.4s - 201.8s)
+         ============================================================ */
+      #w7b {
+        background: radial-gradient(circle at 75% 25%, #11243e 0%, #090e18 72%);
+        color: #f8fafc;
+      }
+      .ci-node-v3 {
+        padding: 18px 22px;
+        border-radius: 16px;
+        background: rgba(20, 29, 48, 0.92);
+        border: 2px solid rgba(56, 189, 248, 0.25);
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 16px;
+      }
+
+      /* ============================================================
+         WORLD 8: BRIGHT STUDIO APPLE-STYLE LIVE DEMOS (201.8s - 238.8s)
+         ============================================================ */
+      #w8a, #w8b {
+        background: #eceff4;
+        color: #0f172a;
+      }
+      .demo-win-v3 {
+        width: 100%;
+        height: 740px;
+        border-radius: 24px;
+        overflow: hidden;
+        background: #0d1117;
+        border: 3px solid #1e293b;
+        box-shadow: 0 36px 80px rgba(15, 23, 42, 0.28);
+        display: flex;
+        flex-direction: column;
+      }
+      .win-bar {
+        height: 40px;
+        background: #161b22;
+        padding: 0 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      /* ============================================================
+         WORLD 9: WARM EDITORIAL 3 WINS (238.8s - 259.9s)
+         ============================================================ */
+      #w9 {
+        background: #f5f0e6;
+        color: #111318;
+      }
+      .win-pillar {
+        background: #ffffff;
+        border: 2.5px solid #111318;
+        border-radius: 26px;
+        padding: 36px 32px;
+        box-shadow: 10px 10px 0px #111318;
+        min-height: 430px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      /* ============================================================
+         WORLD 10: OBSIDIAN CINEMATIC FINALE (259.9s - 268.18s)
+         ============================================================ */
+      #w10 {
+        background: radial-gradient(circle at 25% 50%, #1d153b 0%, #07090f 70%);
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="268.18"
+      data-width="1920"
+      data-height="1080"
+    >
+      <audio
+        id="master-audio"
+        src="assets/master_audio.wav"
+        data-start="0"
+        data-duration="268.18"
+        data-track-index="4"
+      ></audio>
+
+      <div id="top-progress"></div>
+      <div id="whip-streak"></div>
+
+      <!-- ==================== WORLD 1: CINEMATIC HOOK (0 - 10.2s) ==================== -->
+      <div id="w1" class="world">
+        <div id="w1-floor" class="persp-floor"></div>
+        <div class="w1-grid">
+          <div>
+            <div class="tag-kicker" style="background:rgba(139,92,246,0.22);border:1.5px solid #a78bfa;color:#e9d5ff;">BMAD · CI/CD ARCHITECTURE</div>
+            <div id="w1-t1" style="font-size:96px;font-weight:900;line-height:1.0;letter-spacing:-0.035em;margin-top:26px;">File System</div>
+            <div id="w1-t2" style="font-size:96px;font-weight:900;line-height:1.0;letter-spacing:-0.035em;color:#38bdf8;">in CI Pipeline.</div>
+            <div id="w1-t3" style="font-family:var(--font-serif);font-style:italic;font-size:52px;color:#c4b5fd;margin-top:22px;">powered by BMAD</div>
+            <svg width="680" height="36" viewBox="0 0 680 36" style="margin-top:34px;display:block;">
+              <path id="w1-beam" class="beam" d="M 4 18 L 660 18" stroke="#a78bfa" stroke-width="5" pathLength="100" />
+            </svg>
+            <div style="display:flex;gap:18px;margin-top:20px;font-family:var(--font-mono);font-size:20px;font-weight:700;color:#cbd5e1;">
+              <span id="w1-p1" style="padding:10px 18px;border-radius:12px;background:#161d31;border:1px solid #8b5cf6;">01 .md Context</span>
+              <span id="w1-p2" style="padding:10px 18px;border-radius:12px;background:#161d31;border:1px solid #38bdf8;">02 5-Stage CI</span>
+              <span id="w1-p3" style="padding:10px 18px;border-radius:12px;background:#161d31;border:1px solid #22c55e;">03 AI Diagnosis</span>
+            </div>
+          </div>
+
+          <div class="speaker-frame-cinematic">
+            <video id="spk-1" class="clip cover-vid" src="assets/speaker_graded.mp4" muted data-start="0" data-duration="10.4" data-media-start="0" data-track-index="1"></video>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 2: WARM EDITORIAL PAPER / PROBLEM (10.2 - 50.8s) ==================== -->
+      <div id="w2" class="world">
+        <div class="paper-grid"></div>
+        <div class="w2-inner">
+          <div class="tag-kicker" style="background:#111318;color:#f5f0e6;align-self:flex-start;">ACT 01 · WHY IT EXISTS</div>
+          <div style="font-size:76px;font-weight:900;letter-spacing:-0.03em;margin-top:16px;line-height:1.05;">
+            Agents are the future. <span style="font-family:var(--font-serif);font-style:italic;color:#ff4d2e;">Is that true?</span>
+          </div>
+
+          <div class="editorial-split">
+            <div id="w2-left" class="ed-card">
+              <div style="font-family:var(--font-mono);font-size:17px;font-weight:800;color:#059669;">PERSONAL PROJECT · AWESOME ✓</div>
+              <div style="font-size:40px;font-weight:900;margin-top:12px;">Prompt → Loop → Ship</div>
+              <div style="display:flex;align-items:center;gap:28px;margin-top:28px;">
+                <svg width="160" height="160" viewBox="0 0 160 160">
+                  <circle cx="80" cy="80" r="64" fill="none" stroke="#e5e0d5" stroke-width="10" />
+                  <g id="w2-orbit">
+                    <circle cx="80" cy="80" r="64" fill="none" stroke="#059669" stroke-width="10" stroke-dasharray="120 285" stroke-linecap="round" />
+                    <circle cx="80" cy="16" r="8" fill="#059669" />
+                  </g>
+                  <text x="80" y="86" text-anchor="middle" fill="#111318" font-family="JetBrains Mono" font-size="18" font-weight="800">LOOP</text>
+                </svg>
+                <div style="flex:1;background:#111318;color:#f8fafc;border-radius:16px;padding:20px;font-family:var(--font-mono);font-size:18px;line-height:1.75;">
+                  <div id="w2-l1" style="opacity:0;color:#38bdf8;">&gt; prompt: "ship app"</div>
+                  <div id="w2-l2" style="opacity:0;">&gt; agent loop #4...</div>
+                  <div id="w2-l3" style="opacity:0;color:#4ade80;font-weight:700;">&gt; repo shipped ✓</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="w2-right" class="ed-card">
+              <div style="font-family:var(--font-mono);font-size:17px;font-weight:800;color:#ff4d2e;">PRODUCTION TEAM · PROMPT DRIFT</div>
+              <div style="font-size:40px;font-weight:900;margin-top:12px;">Who writes it changes everything</div>
+
+              <div class="drift-bar-row">
+                <div class="drift-label"><span>Senior Engineer</span><span style="color:#059669;">95% Accurate</span></div>
+                <div class="drift-track"><div id="db-1" style="height:100%;width:0%;background:#059669;"></div></div>
+              </div>
+              <div class="drift-bar-row">
+                <div class="drift-label"><span>Mid-Level Dev</span><span style="color:#d97706;">58% Consistent</span></div>
+                <div class="drift-track"><div id="db-2" style="height:100%;width:0%;background:#d97706;"></div></div>
+              </div>
+              <div class="drift-bar-row">
+                <div class="drift-label"><span>Intern One-Liner</span><span style="color:#ff4d2e;">CHAOS</span></div>
+                <div class="drift-track"><div id="db-3" style="height:100%;width:0%;background:#ff4d2e;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 3: FULL-BLEED MONKEY AK-47 TAKEOVER (50.8 - 58.8s) ==================== -->
+      <div id="w3" class="world">
+        <video id="monkey-full" class="clip cover-vid" style="object-position:50% 50%;" src="assets/monkey_ak47.mp4" muted data-start="50.8" data-duration="8.0" data-media-start="0" data-track-index="3"></video>
+        <div class="w3-vignette"></div>
+        <div id="w3-hud" class="w3-hud">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="padding:12px 24px;border-radius:12px;background:#ef4444;font-family:var(--font-mono);font-size:22px;font-weight:900;letter-spacing:0.08em;">● UNGUARDED LLM · FULL REPO ACCESS</div>
+            <div style="font-family:var(--font-mono);font-size:22px;font-weight:800;color:#fecaca;">RISK: CRITICAL</div>
+          </div>
+          <div id="w3-stamp" style="align-self:center;text-align:center;opacity:0;">
+            <div style="display:inline-block;padding:18px 42px;border-radius:20px;background:rgba(12,4,6,0.86);border:3px solid #ef4444;font-size:74px;font-weight:900;letter-spacing:-0.02em;color:#ffffff;box-shadow:0 0 60px rgba(239,68,68,0.5);">
+              MONKEY + <span style="color:#ef4444;">AK-47</span>
+            </div>
+          </div>
+          <div style="height:12px;"></div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 4A: COBALT BLUEPRINT RAM OVERFLOW (58.8 - 86.3s) ==================== -->
+      <div id="w4a" class="world">
+        <div class="bp-grid"></div>
+        <div style="position:relative;z-index:10;padding:84px 110px 140px;height:100%;display:flex;flex-direction:column;justify-content:center;">
+          <div class="tag-kicker" style="background:rgba(56,189,248,0.2);border:1.5px solid #38bdf8;color:#bae6fd;align-self:flex-start;">ACT 02 · HOW LLMs ACTUALLY WORK</div>
+          <div style="font-size:82px;font-weight:900;letter-spacing:-0.03em;margin-top:20px;line-height:1.05;">
+            Chat Context = <span style="color:#38bdf8;">Volatile RAM.</span>
+          </div>
+          <div style="font-size:32px;color:#cbd5e1;margin-top:16px;">As the thread grows, the agent loses track and goes completely blank.</div>
+
+          <div style="margin-top:52px;width:100%;height:76px;border-radius:20px;background:rgba(4,12,28,0.85);border:2.5px solid rgba(56,189,248,0.45);overflow:hidden;padding:8px;">
+            <div id="bp-ram-fill" style="height:100%;width:12%;border-radius:12px;background:linear-gradient(90deg,#38bdf8,#f59e0b,#ef4444);"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:26px;">
+            <div style="display:flex;gap:18px;font-family:var(--font-mono);font-size:22px;font-weight:700;">
+              <span id="bt1" style="padding:12px 22px;border-radius:12px;background:rgba(56,189,248,0.18);border:1.5px solid #38bdf8;">prompt_v1</span>
+              <span id="bt2" style="padding:12px 22px;border-radius:12px;background:rgba(56,189,248,0.18);border:1.5px solid #38bdf8;">arch_rules</span>
+              <span id="bt3" style="padding:12px 22px;border-radius:12px;background:rgba(245,158,11,0.18);border:1.5px solid #f59e0b;">edge_cases</span>
+              <span id="bt4" style="padding:12px 22px;border-radius:12px;background:rgba(239,68,68,0.22);border:1.5px solid #ef4444;">security_spec</span>
+            </div>
+            <div id="bp-blank" style="opacity:0;padding:14px 28px;border-radius:14px;background:#ef4444;font-family:var(--font-mono);font-size:26px;font-weight:900;">CONTEXT LOST · BLANK</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 4B: CRISP SWISS WHITE .MD FILE SYSTEM (86.3 - 118.4s) ==================== -->
+      <div id="w4b" class="world">
+        <div style="padding:68px 104px 140px;height:100%;display:flex;flex-direction:column;justify-content:center;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+            <div>
+              <div class="tag-kicker" style="background:#ede9fe;color:#6d28d9;border:1.5px solid #c4b5fd;">THE FIX · DETERMINISTIC INPUT</div>
+              <div style="font-size:74px;font-weight:900;letter-spacing:-0.03em;margin-top:14px;color:#0f172a;">Put Knowledge in <span style="color:#7c3aed;">.md Files.</span></div>
+            </div>
+            <div id="w4b-badge" style="opacity:0;padding:16px 30px;border-radius:16px;background:#059669;color:#ffffff;font-family:var(--font-mono);font-size:22px;font-weight:900;">INSTRUCTOR MODE: ON ✓</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.05fr 0.95fr;gap:48px;margin-top:36px;align-items:center;">
+            <div>
+              <div id="sf-1" class="swiss-file"><span>docs/product-brief.md</span><span style="color:#059669;">GIT LOCKED ✓</span></div>
+              <div id="sf-2" class="swiss-file"><span>docs/prd-and-ux.md</span><span style="color:#059669;">GIT LOCKED ✓</span></div>
+              <div id="sf-3" class="swiss-file"><span>docs/architecture.md</span><span style="color:#059669;">GIT LOCKED ✓</span></div>
+              <div id="sf-4" class="swiss-file"><span>docs/devops-context.md</span><span style="color:#059669;">GIT LOCKED ✓</span></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+              <div id="ss-1" class="swiss-step" style="opacity:0;"><div style="font-family:var(--font-mono);color:#a78bfa;font-size:17px;font-weight:700;">STEP 01</div><div style="font-size:30px;font-weight:900;margin-top:8px;">Ask Questions</div></div>
+              <div id="ss-2" class="swiss-step" style="opacity:0;"><div style="font-family:var(--font-mono);color:#38bdf8;font-size:17px;font-weight:700;">STEP 02</div><div style="font-size:30px;font-weight:900;margin-top:8px;">Plan First</div></div>
+              <div id="ss-3" class="swiss-step" style="opacity:0;"><div style="font-family:var(--font-mono);color:#fbbf24;font-size:17px;font-weight:700;">STEP 03</div><div style="font-size:30px;font-weight:900;margin-top:8px;">Check Effects</div></div>
+              <div id="ss-4" class="swiss-step" style="opacity:0;"><div style="font-family:var(--font-mono);color:#4ade80;font-size:17px;font-weight:700;">STEP 04</div><div style="font-size:30px;font-weight:900;margin-top:8px;">Implement</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 5: APPLE KEYNOTE OBSIDIAN 4 BMAD STAGES (118.4 - 136.5s) ==================== -->
+      <div id="w5" class="world">
+        <div class="conic-beam"></div>
+        <div style="position:relative;z-index:10;padding:64px 76px 140px;height:100%;display:flex;flex-direction:column;justify-content:center;">
+          <div class="tag-kicker" style="background:rgba(139,92,246,0.22);border:1.5px solid #a78bfa;color:#e9d5ff;align-self:flex-start;">BMAD · BREAKTHROUGH METHOD FOR AGILE AI-DRIVEN DEVELOPMENT</div>
+          <div style="font-size:66px;font-weight:900;letter-spacing:-0.03em;margin-top:16px;">4-Stage Agentic Workflow</div>
+
+          <div class="bmad-grid-v3">
+            <div id="m-s1" class="mono-stage">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:17px;color:#a78bfa;font-weight:700;">STAGE 01</div>
+                <div style="font-size:38px;font-weight:900;margin-top:8px;">Analysis</div>
+                <div style="margin-top:18px;padding:12px 14px;border-radius:12px;background:rgba(139,92,246,0.16);font-size:18px;color:#e9d5ff;">Mary (Analyst) · Paige (Tech Writer)</div>
+                <div style="margin-top:16px;font-size:20px;color:#cbd5e1;line-height:1.45;">Research &amp; produce the Product Brief.</div>
+              </div>
+              <div style="font-family:var(--font-mono);font-size:16px;color:#4ade80;font-weight:700;">OUT → product brief</div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:center;">
+              <svg width="48" height="32" viewBox="0 0 48 32"><path id="m-a1" class="beam" d="M 4 16 L 40 16" stroke="#a78bfa" pathLength="100" /><path d="M 32 8 L 42 16 L 32 24" fill="none" stroke="#a78bfa" stroke-width="3.5" /></svg>
+            </div>
+
+            <div id="m-s2" class="mono-stage">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:17px;color:#38bdf8;font-weight:700;">STAGE 02</div>
+                <div style="font-size:38px;font-weight:900;margin-top:8px;">Planning</div>
+                <div style="margin-top:18px;padding:12px 14px;border-radius:12px;background:rgba(56,189,248,0.16);font-size:18px;color:#bae6fd;">John (PM) · Sally (UX Designer)</div>
+                <div style="margin-top:16px;font-size:20px;color:#cbd5e1;line-height:1.45;">PRD plus UX Spec when UI exists.</div>
+              </div>
+              <div style="font-family:var(--font-mono);font-size:16px;color:#4ade80;font-weight:700;">OUT → prd + ux</div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:center;">
+              <svg width="48" height="32" viewBox="0 0 48 32"><path id="m-a2" class="beam" d="M 4 16 L 40 16" stroke="#38bdf8" pathLength="100" /><path d="M 32 8 L 42 16 L 32 24" fill="none" stroke="#38bdf8" stroke-width="3.5" /></svg>
+            </div>
+
+            <div id="m-s3" class="mono-stage">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:17px;color:#fbbf24;font-weight:700;">STAGE 03</div>
+                <div style="font-size:38px;font-weight:900;margin-top:8px;">Solutioning</div>
+                <div style="margin-top:18px;padding:12px 14px;border-radius:12px;background:rgba(245,158,11,0.16);font-size:18px;color:#fde68a;">Winston (Architect) · John (PM)</div>
+                <div style="margin-top:16px;font-size:20px;color:#cbd5e1;line-height:1.45;">Architecture, epics, stories &amp; readiness.</div>
+              </div>
+              <div style="font-family:var(--font-mono);font-size:16px;color:#4ade80;font-weight:700;">OUT → arch + stories</div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:center;">
+              <svg width="48" height="32" viewBox="0 0 48 32"><path id="m-a3" class="beam" d="M 4 16 L 40 16" stroke="#f59e0b" pathLength="100" /><path d="M 32 8 L 42 16 L 32 24" fill="none" stroke="#f59e0b" stroke-width="3.5" /></svg>
+            </div>
+
+            <div id="m-s4" class="mono-stage">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:17px;color:#4ade80;font-weight:700;">STAGE 04</div>
+                <div style="font-size:38px;font-weight:900;margin-top:8px;">Implementation</div>
+                <div style="margin-top:18px;padding:12px 14px;border-radius:12px;background:rgba(34,197,94,0.16);font-size:18px;color:#bbf7d0;">Amelia (Developer)</div>
+                <div style="margin-top:16px;font-size:20px;color:#cbd5e1;line-height:1.45;">Story by story: create, build &amp; review.</div>
+              </div>
+              <div style="font-family:var(--font-mono);font-size:16px;color:#fde68a;font-weight:800;">⚡ Claude Code runs here</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 6: VICE-CITY GTA 6 SUNSET SPLIT (136.5 - 166.4s) ==================== -->
+      <div id="w6" class="world">
+        <div style="padding:72px 96px 140px;height:100%;display:flex;flex-direction:column;justify-content:center;">
+          <div class="tag-kicker" style="background:rgba(255,255,255,0.18);color:#ffffff;align-self:flex-start;">ANALOGY · PLAN BEFORE CODE</div>
+          <div style="font-size:74px;font-weight:900;letter-spacing:-0.03em;margin-top:16px;">“Hey Claude, build <span style="color:#ffd166;">GTA 6.</span>”</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:42px;margin-top:38px;">
+            <div id="v6-bad" style="background:rgba(12,6,20,0.88);border:2.5px solid #ff4d6d;border-radius:26px;padding:36px;">
+              <div style="font-family:var(--font-mono);font-size:18px;font-weight:800;color:#ff4d6d;">BLIND CODING · NO SPEC</div>
+              <div style="font-size:38px;font-weight:900;margin-top:12px;">Rushes straight into code</div>
+              <div style="margin-top:22px;background:#07030c;border-radius:16px;padding:22px;font-family:var(--font-mono);font-size:19px;line-height:1.85;">
+                <div id="v6-e1" style="opacity:0;color:#ff4d6d;">ERR: multiplayer netcode missing</div>
+                <div id="v6-e2" style="opacity:0;color:#ffd166;">WARN: zero auth / security layer</div>
+                <div id="v6-e3" style="opacity:0;color:#ff4d6d;">CRASH: shaky beta at 4 FPS</div>
+              </div>
+              <div id="v6-fail" style="opacity:0;margin-top:22px;padding:16px 24px;border-radius:14px;background:#ef4444;font-family:var(--font-mono);font-size:22px;font-weight:900;">RESULT: SHAKY BETA ❌</div>
+            </div>
+
+            <div id="v6-good" style="background:#ffffff;color:#111318;border-radius:26px;padding:36px;box-shadow:0 28px 60px rgba(0,0,0,0.35);">
+              <div style="font-family:var(--font-mono);font-size:18px;font-weight:800;color:#059669;">BMAD · PLAN FIRST ✓</div>
+              <div id="v6-q1" style="opacity:0;padding:14px 20px;border-radius:12px;background:#f0fdf4;border:1.5px solid #22c55e;font-size:22px;font-weight:800;margin-top:16px;">1. Single-player or Multiplayer?</div>
+              <div id="v6-q2" style="opacity:0;padding:14px 20px;border-radius:12px;background:#f0fdf4;border:1.5px solid #22c55e;font-size:22px;font-weight:800;margin-top:12px;">2. Does it require Login?</div>
+              <div id="v6-q3" style="opacity:0;padding:14px 20px;border-radius:12px;background:#f0fdf4;border:1.5px solid #22c55e;font-size:22px;font-weight:800;margin-top:12px;">3. Local or Cloud Hosting?</div>
+              <div id="v6-q4" style="opacity:0;padding:14px 20px;border-radius:12px;background:#f0fdf4;border:1.5px solid #22c55e;font-size:22px;font-weight:800;margin-top:12px;">4. Security Architecture?</div>
+              <div style="height:16px;border-radius:999px;background:#e2e8f0;margin-top:18px;overflow:hidden;"><div id="v6-bar" style="height:100%;width:0%;background:#059669;"></div></div>
+              <div id="v6-win" style="opacity:0;margin-top:16px;padding:14px 20px;border-radius:14px;background:#059669;color:#ffffff;font-family:var(--font-mono);font-size:22px;font-weight:900;">SOLID PRODUCTION BETA ✓</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 7A: EDITORIAL PIVOT + SPEAKER (166.4 - 174.4s) ==================== -->
+      <div id="w7a" class="world">
+        <div class="paper-grid"></div>
+        <div class="w1-grid">
+          <div>
+            <div class="tag-kicker" style="background:#111318;color:#f5f0e6;">THE REAL QUESTION</div>
+            <div style="font-size:88px;font-weight:900;line-height:1.02;letter-spacing:-0.035em;margin-top:24px;color:#111318;">
+              How does this work in <span style="color:#2563eb;">CI?</span>
+            </div>
+            <div style="display:flex;gap:18px;margin-top:36px;font-family:var(--font-mono);font-size:21px;font-weight:800;">
+              <span style="padding:14px 22px;border-radius:14px;background:#ffffff;border:2.5px solid #111318;">01 PR Trigger</span>
+              <span style="padding:14px 22px;border-radius:14px;background:#ffffff;border:2.5px solid #111318;">02 5-Stage Gate</span>
+              <span style="padding:14px 22px;border-radius:14px;background:#2563eb;color:#ffffff;">03 AI Diagnosis</span>
+            </div>
+          </div>
+          <div class="speaker-frame-cinematic" style="border-color:#111318;box-shadow:14px 14px 0px #111318;">
+            <video id="spk-2" class="clip cover-vid" src="assets/speaker_graded.mp4" muted data-start="166.2" data-duration="8.4" data-media-start="166.2" data-track-index="1"></video>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 7B: LASER-CYAN CI ARCHITECTURE (174.4 - 201.8s) ==================== -->
+      <div id="w7b" class="world">
+        <div style="padding:62px 78px 140px;height:100%;display:flex;flex-direction:column;justify-content:center;">
+          <div class="tag-kicker" style="background:rgba(56,189,248,0.2);border:1.5px solid #38bdf8;color:#bae6fd;align-self:flex-start;">END-TO-END CI PIPELINE</div>
+          <div style="font-size:58px;font-weight:900;letter-spacing:-0.03em;margin-top:14px;">Gitea → 5-Stage Gate → ACR / Diagnosis</div>
+
+          <div style="display:grid;grid-template-columns:390px 54px 1fr 54px 480px;align-items:center;margin-top:34px;">
+            <div>
+              <div id="c7-1" class="ci-node-v3">1. Developer Changes</div>
+              <div id="c7-2" class="ci-node-v3">2. Push / PR in Gitea</div>
+              <div id="c7-3" class="ci-node-v3">3. Checkout Streamlit + FastAPI</div>
+              <div id="c7-4" class="ci-node-v3" style="border-color:#a78bfa;color:#ddd6fe;">4. Checkout BMAD SharedRepo</div>
+            </div>
+
+            <div style="display:flex;justify-content:center;">
+              <svg width="54" height="40" viewBox="0 0 54 40"><path id="c7-p1" class="beam" d="M 2 20 L 46 20" stroke="#38bdf8" pathLength="100" /><path d="M 38 12 L 48 20 L 38 28" fill="none" stroke="#38bdf8" stroke-width="3.5" /></svg>
+            </div>
+
+            <div style="background:rgba(15,23,42,0.92);border:2px solid rgba(56,189,248,0.35);border-radius:24px;padding:24px;">
+              <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:#38bdf8;margin-bottom:14px;">5-STAGE CI PIPELINE</div>
+              <div id="g7-1" class="ci-node-v3" style="display:flex;justify-content:space-between;margin-bottom:12px;"><span>01 Config Drift Check</span><span id="gs-1" style="opacity:0;color:#4ade80;">✓</span></div>
+              <div id="g7-2" class="ci-node-v3" style="display:flex;justify-content:space-between;margin-bottom:12px;"><span>02 Install Dependencies</span><span id="gs-2" style="opacity:0;color:#4ade80;">✓</span></div>
+              <div id="g7-3" class="ci-node-v3" style="display:flex;justify-content:space-between;margin-bottom:12px;"><span>03 Compile + Import Check</span><span id="gs-3" style="opacity:0;color:#4ade80;">✓</span></div>
+              <div id="g7-4" class="ci-node-v3" style="display:flex;justify-content:space-between;margin-bottom:12px;"><span>04 Unit Tests</span><span id="gs-4" style="opacity:0;color:#4ade80;">✓</span></div>
+              <div id="g7-5" class="ci-node-v3" style="display:flex;justify-content:space-between;margin-bottom:0;"><span>05 Docker Build</span><span id="gs-5" style="opacity:0;color:#4ade80;">✓</span></div>
+            </div>
+
+            <div style="display:flex;justify-content:center;">
+              <svg width="54" height="220" viewBox="0 0 54 220">
+                <path id="c7-pass-p" class="beam" d="M 2 110 C 24 110, 24 32, 50 32" stroke="#22c55e" pathLength="100" />
+                <path id="c7-fail-p" class="beam" d="M 2 110 C 24 110, 24 188, 50 188" stroke="#f59e0b" pathLength="100" />
+              </svg>
+            </div>
+
+            <div>
+              <div id="c7-pass" style="opacity:0.25;padding:24px;border-radius:20px;background:rgba(34,197,94,0.16);border:2.5px solid #22c55e;margin-bottom:18px;">
+                <div style="font-family:var(--font-mono);font-size:15px;font-weight:800;color:#4ade80;">PASS ✓</div>
+                <div style="font-size:28px;font-weight:900;margin-top:6px;">Push / Pull Image from ACR</div>
+              </div>
+              <div id="c7-raw" style="opacity:0.15;padding:20px 24px;border-radius:18px;background:rgba(239,68,68,0.16);border:2px dashed #ef4444;margin-bottom:18px;">
+                <div style="font-family:var(--font-mono);font-size:15px;font-weight:800;color:#fca5a5;">NOT THIS ❌</div>
+                <div style="font-size:21px;font-weight:700;text-decoration:line-through;color:#fecaca;margin-top:6px;">2,000 raw log lines → LLM</div>
+              </div>
+              <div id="c7-fail" style="opacity:0.15;padding:24px;border-radius:20px;background:rgba(245,158,11,0.18);border:2.5px solid #f59e0b;">
+                <div style="font-family:var(--font-mono);font-size:15px;font-weight:800;color:#fde68a;">ANY STAGE FAILS →</div>
+                <div style="font-size:28px;font-weight:900;margin-top:6px;color:#fde68a;">Failure Diagnosis Branch</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 8A: BRIGHT STUDIO LIVE DEMO PART 1 (201.8 - 229.0s) ==================== -->
+      <div id="w8a" class="world">
+        <div style="padding:52px 72px 136px;height:100%;display:grid;grid-template-columns:490px 1fr;gap:40px;align-items:center;">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="tag-kicker" style="background:#0f172a;color:#ffffff;align-self:flex-start;">LIVE DEMO · PART 1</div>
+            <div style="font-size:48px;font-weight:900;line-height:1.08;letter-spacing:-0.03em;">Deterministic First, AI Second.</div>
+            <div id="d8-1" style="opacity:0.35;background:#ffffff;border:2px solid #0f172a;border-radius:18px;padding:22px;box-shadow:6px 6px 0px #0f172a;">
+              <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:#2563eb;">1 · explain-failure.py</div>
+              <div style="font-size:20px;font-weight:700;margin-top:8px;">Redacted logs + deterministic rules → report.</div>
+            </div>
+            <div id="d8-2" style="opacity:0.35;background:#ffffff;border:2px solid #0f172a;border-radius:18px;padding:22px;box-shadow:6px 6px 0px #0f172a;">
+              <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:#d97706;">2 · BMAD Agent Runner</div>
+              <div style="font-size:20px;font-weight:700;margin-top:8px;">Loads Dev/Review skill + source context.</div>
+            </div>
+            <div id="d8-3" style="opacity:0.35;background:#ffffff;border:2px solid #0f172a;border-radius:18px;padding:22px;box-shadow:6px 6px 0px #0f172a;">
+              <div style="font-family:var(--font-mono);font-size:16px;font-weight:800;color:#059669;">3 · Ollama Explanation</div>
+              <div style="font-size:20px;font-weight:700;margin-top:8px;">Clean human-readable PR summary.</div>
+            </div>
+          </div>
+
+          <div class="demo-win-v3">
+            <div class="win-bar">
+              <div style="display:flex;gap:8px;"><span style="width:12px;height:12px;border-radius:99px;background:#ff5f56;"></span><span style="width:12px;height:12px;border-radius:99px;background:#ffbd2e;"></span><span style="width:12px;height:12px;border-radius:99px;background:#27c93f;"></span></div>
+              <div style="font-family:var(--font-mono);font-size:15px;color:#94a3b8;">github.com/Vedkumar07/ci_cd/pull/8</div>
+              <div style="width:48px;"></div>
+            </div>
+            <div style="position:relative;flex:1;overflow:hidden;">
+              <video id="demo1-v3" class="clip cover-vid" style="object-position:50% 50%;" src="assets/demo1.mp4" muted data-start="201.8" data-duration="27.2" data-media-start="4" data-track-index="2"></video>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 8B: BRIGHT STUDIO LIVE DEMO PART 2 (229.0 - 238.8s) ==================== -->
+      <div id="w8b" class="world">
+        <div style="padding:52px 72px 136px;height:100%;display:grid;grid-template-columns:1fr 440px;gap:38px;align-items:center;">
+          <div class="demo-win-v3">
+            <div class="win-bar">
+              <div style="display:flex;gap:8px;"><span style="width:12px;height:12px;border-radius:99px;background:#ff5f56;"></span><span style="width:12px;height:12px;border-radius:99px;background:#ffbd2e;"></span><span style="width:12px;height:12px;border-radius:99px;background:#27c93f;"></span></div>
+              <div style="font-family:var(--font-mono);font-size:15px;color:#94a3b8;">github-actions[bot] · Automated PR Diagnosis</div>
+              <div style="width:48px;"></div>
+            </div>
+            <div style="position:relative;flex:1;overflow:hidden;">
+              <video id="demo2-v3" class="clip cover-vid" style="object-position:50% 50%;" src="assets/demo2.mp4" muted data-start="229.0" data-duration="9.8" data-media-start="8" data-track-index="2"></video>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="tag-kicker" style="background:#059669;color:#ffffff;align-self:flex-start;">POSTED ON PR ✓</div>
+            <div style="font-size:44px;font-weight:900;line-height:1.08;">Pinpoint Fix in Seconds.</div>
+            <div style="background:#ffffff;border:2.5px solid #0f172a;border-radius:20px;padding:26px;box-shadow:8px 8px 0px #0f172a;font-family:var(--font-mono);font-size:20px;font-weight:700;line-height:1.9;">
+              • Stage &amp; Category<br />
+              • Rule &amp; Evidence<br />
+              • <span style="color:#059669;">Confidence: High</span><br />
+              • <span style="color:#7c3aed;">Exact File &amp; Line</span><br />
+              • Suggested Fix
+            </div>
+            <div style="padding:18px 22px;border-radius:16px;background:#0f172a;color:#4ade80;font-family:var(--font-mono);font-size:19px;font-weight:800;">↻ Update code &amp; re-run CI</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 9: WARM EDITORIAL 3 WINS (238.8 - 259.9s) ==================== -->
+      <div id="w9" class="world">
+        <div class="paper-grid"></div>
+        <div style="position:relative;z-index:10;padding:68px 96px 140px;height:100%;display:flex;flex-direction:column;justify-content:center;">
+          <div class="tag-kicker" style="background:#111318;color:#f5f0e6;align-self:flex-start;">DEVOPS IMPACT</div>
+          <div style="font-size:74px;font-weight:900;letter-spacing:-0.03em;margin-top:16px;">3 Immediate Wins.</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:42px;">
+            <div id="p9-1" class="win-pillar" style="opacity:0.2;">
+              <div>
+                <div style="font-size:84px;font-weight:900;color:#7c3aed;line-height:1;">01</div>
+                <div style="font-size:36px;font-weight:900;margin-top:14px;">Context in Repo</div>
+                <div style="font-size:22px;color:#334155;margin-top:12px;line-height:1.45;">Versioned alongside CI — never lost in chat.</div>
+              </div>
+              <div style="font-family:var(--font-mono);font-size:18px;font-weight:800;color:#7c3aed;">100% GIT-VERSIONED</div>
+            </div>
+
+            <div id="p9-2" class="win-pillar" style="opacity:0.2;">
+              <div>
+                <div style="font-size:84px;font-weight:900;color:#059669;line-height:1;">02</div>
+                <div style="font-size:36px;font-weight:900;margin-top:14px;">Built-In Security</div>
+                <div style="font-size:22px;color:#334155;margin-top:12px;line-height:1.45;">Deterministic rules run before any LLM sees logs.</div>
+              </div>
+              <div style="font-family:var(--font-mono);font-size:18px;font-weight:800;color:#059669;">ZERO RAW LEAKAGE</div>
+            </div>
+
+            <div id="p9-3" class="win-pillar" style="opacity:0.2;">
+              <div>
+                <div style="font-size:84px;font-weight:900;color:#d97706;line-height:1;">03</div>
+                <div style="font-size:36px;font-weight:900;margin-top:14px;">Faster MTTR</div>
+                <div style="font-size:22px;color:#334155;margin-top:12px;line-height:1.45;">Pinpoint root cause &amp; lower token burn vs. 1 hr log digging.</div>
+              </div>
+              <div style="font-family:var(--font-mono);font-size:18px;font-weight:800;color:#d97706;">MINUTES, NOT HOURS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WORLD 10: OBSIDIAN FINALE + SPEAKER (259.9 - 268.18s) ==================== -->
+      <div id="w10" class="world">
+        <div class="persp-floor"></div>
+        <div class="w1-grid">
+          <div>
+            <div class="tag-kicker" style="background:rgba(34,197,94,0.2);border:1.5px solid #22c55e;color:#bbf7d0;">THE BOTTOM LINE</div>
+            <div id="f10-1" style="opacity:0;font-size:74px;font-weight:900;line-height:1.12;letter-spacing:-0.03em;margin-top:28px;">Put your context in the <span style="color:#a78bfa;">repo.</span></div>
+            <div id="f10-2" style="opacity:0;font-size:74px;font-weight:900;line-height:1.12;letter-spacing:-0.03em;margin-top:18px;">Gate it in <span style="color:#38bdf8;">CI.</span></div>
+            <div id="f10-3" style="opacity:0;font-size:74px;font-weight:900;line-height:1.12;letter-spacing:-0.03em;margin-top:18px;">Keep the human on the <span style="color:#4ade80;">merge button.</span></div>
+          </div>
+
+          <div class="speaker-frame-cinematic">
+            <video id="spk-3" class="clip cover-vid" src="assets/speaker_graded.mp4" muted data-start="259.8" data-duration="8.38" data-media-start="259.8" data-track-index="1"></video>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Global top progress ribbon (pure width, zero text scaling)
+      tl.fromTo("#top-progress", { width: "0%" }, { width: "100%", duration: 268.18, ease: "none" }, 0);
+
+      // Receding 3D grid floor background motion (non-text layer only!)
+      tl.fromTo("#w1-floor", { backgroundPositionY: "0px" }, { backgroundPositionY: "320px", duration: 10.2, ease: "none" }, 0);
+
+      // Light-streak whip transition helper (fires at world cuts)
+      function whip(t) {
+        tl.fromTo("#whip-streak", { x: -600, opacity: 0.9 }, { x: 2300, opacity: 0, duration: 0.36, ease: "power3.inOut" }, t - 0.16);
+      }
+
+      function worldSwap(id, start, end, doWhip) {
+        if (doWhip) whip(start);
+        tl.set(id, { opacity: 1 }, start);
+        if (end !== null) {
+          tl.set(id, { opacity: 0 }, end);
+        }
+      }
+
+      // --- WORLD 1: HOOK (0 - 10.2s) ---
+      worldSwap("#w1", 0.0, 10.2, false);
+      tl.fromTo("#w1-t1", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 0.15);
+      tl.fromTo("#w1-t2", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 0.45);
+      tl.fromTo("#w1-t3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.85);
+      tl.to("#w1-beam", { strokeDashoffset: 0, duration: 0.8, autoRound: false }, 1.6);
+      tl.fromTo("#w1-p1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.32 }, 2.2);
+      tl.fromTo("#w1-p2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.32 }, 4.6);
+      tl.fromTo("#w1-p3", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.32 }, 7.2);
+
+      // --- WORLD 2: WARM EDITORIAL PAPER (10.2 - 50.8s) ---
+      worldSwap("#w2", 10.2, 50.8, true);
+      tl.fromTo("#w2-orbit", { rotation: 0 }, { rotation: 1080, svgOrigin: "80 80", duration: 40.0, ease: "none" }, 10.4);
+      tl.fromTo("#w2-left", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 16.3);
+      tl.to("#w2-l1", { opacity: 1, duration: 0.2 }, 24.0);
+      tl.to("#w2-l2", { opacity: 1, duration: 0.2 }, 26.2);
+      tl.to("#w2-l3", { opacity: 1, duration: 0.2 }, 28.2);
+      tl.fromTo("#w2-right", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 38.0);
+      tl.to("#db-1", { width: "95%", duration: 0.65, ease: "power2.out" }, 42.2);
+      tl.to("#db-2", { width: "58%", duration: 0.65, ease: "power2.out" }, 43.8);
+      tl.to("#db-3", { width: "100%", duration: 0.65, ease: "power2.out" }, 45.2);
+
+      // --- WORLD 3: FULL-BLEED MONKEY AK-47 (50.8 - 58.8s) ---
+      worldSwap("#w3", 50.8, 58.8, true);
+      tl.fromTo("#w3-stamp", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.28, ease: "power4.out" }, 53.9);
+      tl.to("#w3-hud", { x: -12, duration: 0.05 }, 54.1);
+      tl.to("#w3-hud", { x: 12, duration: 0.05 }, 54.15);
+      tl.to("#w3-hud", { x: -7, duration: 0.05 }, 54.2);
+      tl.to("#w3-hud", { x: 0, duration: 0.06 }, 54.25);
+
+      // --- WORLD 4A: COBALT BLUEPRINT RAM OVERFLOW (58.8 - 86.3s) ---
+      worldSwap("#w4a", 58.8, 86.3, true);
+      tl.fromTo("#bp-ram-fill", { width: "12%" }, { width: "100%", duration: 10.0, ease: "power1.inOut" }, 73.8);
+      tl.to(["#bt1", "#bt2", "#bt3", "#bt4"], { opacity: 0.14, y: 16, stagger: 0.45, duration: 0.45 }, 81.8);
+      tl.fromTo("#bp-blank", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.3 }, 83.8);
+
+      // --- WORLD 4B: CRISP SWISS WHITE .MD FILES (86.3 - 118.4s) ---
+      worldSwap("#w4b", 86.3, 118.4, true);
+      tl.fromTo("#sf-1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 87.2);
+      tl.fromTo("#sf-2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 89.0);
+      tl.fromTo("#sf-3", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 91.0);
+      tl.fromTo("#sf-4", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 93.0);
+      tl.fromTo("#w4b-badge", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.38 }, 103.5);
+      tl.fromTo("#ss-1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32 }, 111.9);
+      tl.fromTo("#ss-2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32 }, 113.2);
+      tl.fromTo("#ss-3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32 }, 114.9);
+      tl.fromTo("#ss-4", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32 }, 116.8);
+
+      // --- WORLD 5: OBSIDIAN 4 BMAD STAGES (118.4 - 136.5s) ---
+      worldSwap("#w5", 118.4, 136.5, true);
+      tl.set(["#m-s1", "#m-s2", "#m-s3", "#m-s4"], { opacity: 0.38, y: 0 }, 118.4);
+      tl.to("#m-s1", { opacity: 1, y: -14, borderColor: "#8b5cf6", duration: 0.35 }, 124.2);
+      tl.to("#m-a1", { strokeDashoffset: 0, duration: 0.4, autoRound: false }, 130.8);
+      tl.to("#m-s1", { opacity: 0.5, y: 0, duration: 0.25 }, 131.2);
+      tl.to("#m-s2", { opacity: 1, y: -14, borderColor: "#38bdf8", duration: 0.35 }, 131.2);
+      tl.to("#m-a2", { strokeDashoffset: 0, duration: 0.4, autoRound: false }, 131.9);
+      tl.to("#m-s2", { opacity: 0.5, y: 0, duration: 0.25 }, 132.3);
+      tl.to("#m-s3", { opacity: 1, y: -14, borderColor: "#f59e0b", duration: 0.35 }, 132.3);
+      tl.to("#m-a3", { strokeDashoffset: 0, duration: 0.4, autoRound: false }, 133.4);
+      tl.to("#m-s3", { opacity: 0.5, y: 0, duration: 0.25 }, 133.7);
+      tl.to("#m-s4", { opacity: 1, y: -14, borderColor: "#22c55e", duration: 0.35 }, 133.7);
+
+      // --- WORLD 6: VICE-CITY GTA 6 SUNSET (136.5 - 166.4s) ---
+      worldSwap("#w6", 136.5, 166.4, true);
+      tl.to("#v6-e1", { opacity: 1, duration: 0.2 }, 141.8);
+      tl.to("#v6-e2", { opacity: 1, duration: 0.2 }, 143.1);
+      tl.to("#v6-e3", { opacity: 1, duration: 0.2 }, 144.4);
+      tl.to("#v6-fail", { opacity: 1, duration: 0.28 }, 145.5);
+      tl.fromTo("#v6-q1", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.32 }, 149.5);
+      tl.to("#v6-bar", { width: "25%", duration: 0.35 }, 149.6);
+      tl.fromTo("#v6-q2", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.32 }, 152.2);
+      tl.to("#v6-bar", { width: "50%", duration: 0.35 }, 152.3);
+      tl.fromTo("#v6-q3", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.32 }, 153.6);
+      tl.to("#v6-bar", { width: "75%", duration: 0.35 }, 153.7);
+      tl.fromTo("#v6-q4", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.32 }, 157.8);
+      tl.to("#v6-bar", { width: "100%", duration: 0.4 }, 158.0);
+      tl.to("#v6-win", { opacity: 1, duration: 0.32 }, 162.4);
+
+      // --- WORLD 7A: EDITORIAL PIVOT (166.4 - 174.4s) ---
+      worldSwap("#w7a", 166.4, 174.4, true);
+
+      // --- WORLD 7B: LASER-CYAN CI PIPELINE (174.4 - 201.8s) ---
+      worldSwap("#w7b", 174.4, 201.8, true);
+      tl.fromTo("#c7-1", { opacity: 0.3, x: -20 }, { opacity: 1, x: 0, borderColor: "#38bdf8", duration: 0.3 }, 174.8);
+      tl.fromTo("#c7-2", { opacity: 0.3, x: -20 }, { opacity: 1, x: 0, borderColor: "#38bdf8", duration: 0.3 }, 175.8);
+      tl.fromTo("#c7-3", { opacity: 0.3, x: -20 }, { opacity: 1, x: 0, borderColor: "#38bdf8", duration: 0.3 }, 176.8);
+      tl.fromTo("#c7-4", { opacity: 0.3, x: -20 }, { opacity: 1, x: 0, borderColor: "#a78bfa", duration: 0.3 }, 177.8);
+      tl.to("#c7-p1", { strokeDashoffset: 0, duration: 0.5, autoRound: false }, 180.0);
+      tl.to("#g7-1", { borderColor: "#38bdf8", duration: 0.25 }, 182.8); tl.to("#gs-1", { opacity: 1, duration: 0.2 }, 183.0);
+      tl.to("#g7-2", { borderColor: "#38bdf8", duration: 0.25 }, 184.5); tl.to("#gs-2", { opacity: 1, duration: 0.2 }, 184.7);
+      tl.to("#g7-3", { borderColor: "#38bdf8", duration: 0.25 }, 186.2); tl.to("#gs-3", { opacity: 1, duration: 0.2 }, 186.4);
+      tl.to("#g7-4", { borderColor: "#38bdf8", duration: 0.25 }, 187.4); tl.to("#gs-4", { opacity: 1, duration: 0.2 }, 187.6);
+      tl.to("#g7-5", { borderColor: "#38bdf8", duration: 0.25 }, 188.2); tl.to("#gs-5", { opacity: 1, duration: 0.2 }, 188.4);
+      tl.to("#c7-pass-p", { strokeDashoffset: 0, duration: 0.45, autoRound: false }, 189.4);
+      tl.to("#c7-pass", { opacity: 1, duration: 0.35 }, 189.6);
+      tl.to("#c7-raw", { opacity: 1, duration: 0.35 }, 192.5);
+      tl.to("#c7-fail-p", { strokeDashoffset: 0, duration: 0.45, autoRound: false }, 199.3);
+      tl.to("#c7-fail", { opacity: 1, duration: 0.35 }, 199.6);
+
+      // --- WORLD 8A & 8B: BRIGHT STUDIO LIVE DEMOS (201.8 - 238.8s) ---
+      worldSwap("#w8a", 201.8, 229.0, true);
+      tl.to("#d8-1", { opacity: 1, duration: 0.35 }, 202.0);
+      tl.to("#d8-2", { opacity: 1, duration: 0.35 }, 212.8);
+      tl.to("#d8-3", { opacity: 1, duration: 0.35 }, 225.7);
+
+      worldSwap("#w8b", 229.0, 238.8, true);
+
+      // --- WORLD 9: WARM EDITORIAL 3 WINS (238.8 - 259.9s) ---
+      worldSwap("#w9", 238.8, 259.9, true);
+      tl.fromTo("#p9-1", { opacity: 0.2, y: 28 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 239.0);
+      tl.fromTo("#p9-2", { opacity: 0.2, y: 28 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 245.9);
+      tl.fromTo("#p9-3", { opacity: 0.2, y: 28 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 251.0);
+
+      // --- WORLD 10: OBSIDIAN FINALE (259.9 - 268.18s) ---
+      worldSwap("#w10", 259.9, null, true);
+      tl.fromTo("#f10-1", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 261.8);
+      tl.fromTo("#f10-2", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 264.0);
+      tl.fromTo("#f10-3", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 265.7);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

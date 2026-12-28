@@ -1,0 +1,623 @@
+{
+  "language": "en",
+  "words": [
+    {
+      "word": "Stop",
+      "start": 0.0,
+      "end": 0.4,
+      "probability": 0.475
+    },
+    {
+      "word": "paying",
+      "start": 0.4,
+      "end": 0.78,
+      "probability": 0.971
+    },
+    {
+      "word": "5",
+      "start": 0.78,
+      "end": 1.18,
+      "probability": 0.401
+    },
+    {
+      "word": ",000",
+      "start": 1.18,
+      "end": 1.48,
+      "probability": 0.956
+    },
+    {
+      "word": "rupees",
+      "start": 1.48,
+      "end": 1.82,
+      "probability": 0.893
+    },
+    {
+      "word": "a",
+      "start": 1.82,
+      "end": 2.04,
+      "probability": 0.968
+    },
+    {
+      "word": "month",
+      "start": 2.04,
+      "end": 2.28,
+      "probability": 0.999
+    },
+    {
+      "word": "for",
+      "start": 2.28,
+      "end": 2.6,
+      "probability": 0.947
+    },
+    {
+      "word": "Premiere",
+      "start": 2.6,
+      "end": 2.94,
+      "probability": 0.837
+    },
+    {
+      "word": "Pro,",
+      "start": 2.94,
+      "end": 3.54,
+      "probability": 0.985
+    },
+    {
+      "word": "11",
+      "start": 3.84,
+      "end": 4.1,
+      "probability": 0.722
+    },
+    {
+      "word": "Labs,",
+      "start": 4.1,
+      "end": 4.38,
+      "probability": 0.498
+    },
+    {
+      "word": "and",
+      "start": 4.6,
+      "end": 4.74,
+      "probability": 0.994
+    },
+    {
+      "word": "Stock",
+      "start": 4.74,
+      "end": 4.92,
+      "probability": 0.554
+    },
+    {
+      "word": "Sound",
+      "start": 4.92,
+      "end": 5.16,
+      "probability": 0.618
+    },
+    {
+      "word": "Effects.",
+      "start": 5.16,
+      "end": 5.54,
+      "probability": 0.537
+    },
+    {
+      "word": "I",
+      "start": 6.08,
+      "end": 6.1,
+      "probability": 0.876
+    },
+    {
+      "word": "built",
+      "start": 6.1,
+      "end": 6.28,
+      "probability": 0.975
+    },
+    {
+      "word": "a",
+      "start": 6.28,
+      "end": 6.48,
+      "probability": 0.975
+    },
+    {
+      "word": "complete",
+      "start": 6.48,
+      "end": 6.94,
+      "probability": 0.993
+    },
+    {
+      "word": "AI",
+      "start": 6.94,
+      "end": 7.5,
+      "probability": 0.781
+    },
+    {
+      "word": "video",
+      "start": 7.5,
+      "end": 8.02,
+      "probability": 0.93
+    },
+    {
+      "word": "editing",
+      "start": 8.02,
+      "end": 8.26,
+      "probability": 0.943
+    },
+    {
+      "word": "studio",
+      "start": 8.26,
+      "end": 8.72,
+      "probability": 0.998
+    },
+    {
+      "word": "on",
+      "start": 8.72,
+      "end": 8.92,
+      "probability": 0.992
+    },
+    {
+      "word": "my",
+      "start": 8.92,
+      "end": 9.12,
+      "probability": 0.999
+    },
+    {
+      "word": "laptop",
+      "start": 9.12,
+      "end": 9.6,
+      "probability": 0.99
+    },
+    {
+      "word": "for",
+      "start": 9.6,
+      "end": 10.1,
+      "probability": 0.922
+    },
+    {
+      "word": "literally",
+      "start": 10.1,
+      "end": 10.6,
+      "probability": 0.983
+    },
+    {
+      "word": "zero",
+      "start": 10.6,
+      "end": 10.98,
+      "probability": 0.891
+    },
+    {
+      "word": "rupees.",
+      "start": 10.98,
+      "end": 11.52,
+      "probability": 0.992
+    },
+    {
+      "word": "First,",
+      "start": 12.04,
+      "end": 12.34,
+      "probability": 0.976
+    },
+    {
+      "word": "for",
+      "start": 12.52,
+      "end": 12.66,
+      "probability": 0.998
+    },
+    {
+      "word": "word",
+      "start": 12.66,
+      "end": 12.88,
+      "probability": 0.921
+    },
+    {
+      "word": "level",
+      "start": 12.88,
+      "end": 13.08,
+      "probability": 0.499
+    },
+    {
+      "word": "captions",
+      "start": 13.08,
+      "end": 13.5,
+      "probability": 0.996
+    },
+    {
+      "word": "and",
+      "start": 13.5,
+      "end": 13.8,
+      "probability": 0.994
+    },
+    {
+      "word": "cuts,",
+      "start": 13.8,
+      "end": 14.1,
+      "probability": 0.997
+    },
+    {
+      "word": "I",
+      "start": 14.42,
+      "end": 14.58,
+      "probability": 0.998
+    },
+    {
+      "word": "skip",
+      "start": 14.58,
+      "end": 14.72,
+      "probability": 0.659
+    },
+    {
+      "word": "paid",
+      "start": 14.72,
+      "end": 14.96,
+      "probability": 0.996
+    },
+    {
+      "word": "APIs",
+      "start": 14.96,
+      "end": 15.5,
+      "probability": 0.941
+    },
+    {
+      "word": "and",
+      "start": 15.5,
+      "end": 15.86,
+      "probability": 0.962
+    },
+    {
+      "word": "run",
+      "start": 15.86,
+      "end": 16.12,
+      "probability": 0.997
+    },
+    {
+      "word": "Faster",
+      "start": 16.12,
+      "end": 16.5,
+      "probability": 0.937
+    },
+    {
+      "word": "Whisper",
+      "start": 16.5,
+      "end": 16.82,
+      "probability": 0.903
+    },
+    {
+      "word": "locally",
+      "start": 16.82,
+      "end": 17.16,
+      "probability": 0.991
+    },
+    {
+      "word": "for",
+      "start": 17.16,
+      "end": 17.42,
+      "probability": 0.992
+    },
+    {
+      "word": "free.",
+      "start": 17.42,
+      "end": 17.64,
+      "probability": 0.998
+    },
+    {
+      "word": "Second,",
+      "start": 18.16,
+      "end": 18.48,
+      "probability": 0.993
+    },
+    {
+      "word": "for",
+      "start": 18.72,
+      "end": 18.9,
+      "probability": 0.998
+    },
+    {
+      "word": "animated",
+      "start": 18.9,
+      "end": 19.2,
+      "probability": 0.989
+    },
+    {
+      "word": "motion",
+      "start": 19.2,
+      "end": 19.54,
+      "probability": 0.994
+    },
+    {
+      "word": "graphics,",
+      "start": 19.54,
+      "end": 20.04,
+      "probability": 0.995
+    },
+    {
+      "word": "charts,",
+      "start": 20.5,
+      "end": 20.78,
+      "probability": 0.996
+    },
+    {
+      "word": "and",
+      "start": 21.2,
+      "end": 21.56,
+      "probability": 1.0
+    },
+    {
+      "word": "overlays,",
+      "start": 21.56,
+      "end": 22.3,
+      "probability": 0.997
+    },
+    {
+      "word": "HyperFrames",
+      "start": 22.56,
+      "end": 23.02,
+      "probability": 0.888
+    },
+    {
+      "word": "turns",
+      "start": 23.02,
+      "end": 23.3,
+      "probability": 0.994
+    },
+    {
+      "word": "code",
+      "start": 23.3,
+      "end": 23.68,
+      "probability": 0.998
+    },
+    {
+      "word": "into",
+      "start": 23.68,
+      "end": 24.04,
+      "probability": 0.997
+    },
+    {
+      "word": "crisp",
+      "start": 24.04,
+      "end": 24.36,
+      "probability": 0.648
+    },
+    {
+      "word": "10",
+      "start": 24.36,
+      "end": 24.76,
+      "probability": 0.449
+    },
+    {
+      "word": "ADP",
+      "start": 24.76,
+      "end": 25.26,
+      "probability": 0.927
+    },
+    {
+      "word": "video.",
+      "start": 25.26,
+      "end": 25.62,
+      "probability": 0.994
+    },
+    {
+      "word": "Third,",
+      "start": 26.06,
+      "end": 26.46,
+      "probability": 0.993
+    },
+    {
+      "word": "for",
+      "start": 26.76,
+      "end": 26.94,
+      "probability": 0.995
+    },
+    {
+      "word": "whooshes,",
+      "start": 26.94,
+      "end": 27.48,
+      "probability": 0.785
+    },
+    {
+      "word": "clicks,",
+      "start": 27.74,
+      "end": 28.0,
+      "probability": 0.968
+    },
+    {
+      "word": "and",
+      "start": 28.24,
+      "end": 28.46,
+      "probability": 0.999
+    },
+    {
+      "word": "sound",
+      "start": 28.46,
+      "end": 28.62,
+      "probability": 0.999
+    },
+    {
+      "word": "design,",
+      "start": 28.62,
+      "end": 29.1,
+      "probability": 0.998
+    },
+    {
+      "word": "Earshot",
+      "start": 29.1,
+      "end": 29.92,
+      "probability": 0.764
+    },
+    {
+      "word": "generates",
+      "start": 29.92,
+      "end": 30.4,
+      "probability": 0.938
+    },
+    {
+      "word": "Studio",
+      "start": 30.4,
+      "end": 30.94,
+      "probability": 0.765
+    },
+    {
+      "word": "SFX",
+      "start": 30.94,
+      "end": 31.5,
+      "probability": 0.909
+    },
+    {
+      "word": "locally",
+      "start": 31.5,
+      "end": 31.88,
+      "probability": 0.989
+    },
+    {
+      "word": "with",
+      "start": 31.88,
+      "end": 32.14,
+      "probability": 0.981
+    },
+    {
+      "word": "zero",
+      "start": 32.14,
+      "end": 32.42,
+      "probability": 0.935
+    },
+    {
+      "word": "subscriptions.",
+      "start": 32.42,
+      "end": 33.04,
+      "probability": 0.993
+    },
+    {
+      "word": "And",
+      "start": 33.82,
+      "end": 33.98,
+      "probability": 0.848
+    },
+    {
+      "word": "FFMPEG",
+      "start": 33.98,
+      "end": 34.68,
+      "probability": 0.88
+    },
+    {
+      "word": "handles",
+      "start": 34.68,
+      "end": 34.96,
+      "probability": 0.996
+    },
+    {
+      "word": "cuts,",
+      "start": 34.96,
+      "end": 35.48,
+      "probability": 0.966
+    },
+    {
+      "word": "color",
+      "start": 35.88,
+      "end": 36.06,
+      "probability": 0.987
+    },
+    {
+      "word": "grading,",
+      "start": 36.06,
+      "end": 36.34,
+      "probability": 0.991
+    },
+    {
+      "word": "and",
+      "start": 36.8,
+      "end": 36.9,
+      "probability": 0.998
+    },
+    {
+      "word": "broadcast",
+      "start": 36.9,
+      "end": 37.4,
+      "probability": 0.989
+    },
+    {
+      "word": "voice",
+      "start": 37.4,
+      "end": 37.8,
+      "probability": 0.977
+    },
+    {
+      "word": "mastering",
+      "start": 37.8,
+      "end": 38.24,
+      "probability": 0.969
+    },
+    {
+      "word": "automatically.",
+      "start": 38.24,
+      "end": 38.98,
+      "probability": 0.983
+    },
+    {
+      "word": "Total",
+      "start": 39.44,
+      "end": 39.54,
+      "probability": 0.989
+    },
+    {
+      "word": "monthly",
+      "start": 39.54,
+      "end": 39.86,
+      "probability": 0.984
+    },
+    {
+      "word": "bill?",
+      "start": 39.86,
+      "end": 40.22,
+      "probability": 0.999
+    },
+    {
+      "word": "Zero",
+      "start": 40.64,
+      "end": 40.92,
+      "probability": 0.936
+    },
+    {
+      "word": "rupees.",
+      "start": 40.92,
+      "end": 41.38,
+      "probability": 0.831
+    },
+    {
+      "word": "Follow",
+      "start": 42.0,
+      "end": 42.18,
+      "probability": 0.971
+    },
+    {
+      "word": "prompt",
+      "start": 42.18,
+      "end": 42.56,
+      "probability": 0.919
+    },
+    {
+      "word": "and",
+      "start": 42.56,
+      "end": 43.08,
+      "probability": 0.738
+    },
+    {
+      "word": "play",
+      "start": 43.08,
+      "end": 43.38,
+      "probability": 0.941
+    },
+    {
+      "word": "to",
+      "start": 43.38,
+      "end": 43.7,
+      "probability": 0.996
+    },
+    {
+      "word": "build",
+      "start": 43.7,
+      "end": 43.88,
+      "probability": 0.99
+    },
+    {
+      "word": "yours.",
+      "start": 43.88,
+      "end": 44.16,
+      "probability": 0.996
+    }
+  ]
+}

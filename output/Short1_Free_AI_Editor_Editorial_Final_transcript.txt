@@ -1,0 +1,9 @@
+[0000.00 -> 0005.54] Stop paying 5,000 rupees a month for Premiere Pro, 11 Labs, and Stock Sound Effects.
+[0006.08 -> 0011.52] I built a complete AI video editing studio on my laptop for literally zero rupees.
+[0012.04 -> 0017.64] First, for word level captions and cuts, I skip paid APIs and run Faster Whisper locally for free.
+[0018.16 -> 0022.30] Second, for animated motion graphics, charts, and overlays,
+[0022.56 -> 0025.62] HyperFrames turns code into crisp 10 ADP video.
+[0026.06 -> 0029.10] Third, for whooshes, clicks, and sound design,
+[0029.10 -> 0033.04] Earshot generates Studio SFX locally with zero subscriptions.
+[0033.82 -> 0038.98] And FFMPEG handles cuts, color grading, and broadcast voice mastering automatically.
+[0039.44 -> 0044.16] Total monthly bill? Zero rupees. Follow prompt and play to build yours.

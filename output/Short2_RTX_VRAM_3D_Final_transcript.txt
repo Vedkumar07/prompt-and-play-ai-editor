@@ -1,0 +1,6 @@
+[0000.00 -> 0005.36] Stop buying an 8GB GPU if you want to run local AI models. It's a trap.
+[0005.86 -> 0011.32] Everyone buys the newer RTX 4060 8GB. Thinking newer means faster.
+[0011.78 -> 0019.46] Here is the truth. Four LLMs like Lama and Quinn, VRAM capacity beats raw speed every single time.
+[0019.72 -> 0027.60] On an 8GB 4060, a 14B model overflows in a slow system RAM and crawls at 4 tokens per second.
+[0027.60 -> 0035.04] On a cheaper RTX 3060 12GB, the whole model fits inside VRAM and flies 4 times faster.
+[0035.54 -> 0040.44] For local AI, always buy VRAM first. Save this before your next GPU upgrade.

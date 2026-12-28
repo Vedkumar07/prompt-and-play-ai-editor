@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1.0" />
+<title>Short 1 — My ₹0 Free AI Video Editor Setup (Bright Editorial)</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #F6F1E7;
+    font-family: "Inter", "Ubuntu", "Liberation Sans", "DejaVu Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+  }
+
+  .act {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  /* Subtle tactile dot grid texture for light editorial acts */
+  .dot-bg {
+    background-image: radial-gradient(rgba(17, 24, 39, 0.11) 2px, transparent 2px);
+    background-size: 32px 32px;
+  }
+  .dark-grid-bg {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .mono { font-family: "JetBrains Mono", "Liberation Mono", "DejaVu Sans Mono", monospace; }
+
+  /* Reusable top editorial step badge & headline */
+  .top-header {
+    position: absolute;
+    top: 95px;
+    left: 64px;
+    right: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .act-title {
+    font-size: 74px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+
+  /* ================= ACT 1: WARM PAPER RECEIPT RIP ================= */
+  #act1 {
+    background-color: #F6F1E7;
+    color: #111827;
+  }
+  .printer-slot {
+    position: absolute;
+    top: 295px;
+    left: 72px;
+    width: 710px;
+    height: 36px;
+    background: #1F2937;
+    border-radius: 18px;
+    box-shadow: 0 10px 24px rgba(17,24,39,0.22);
+    z-index: 6;
+  }
+  .printer-slot::after {
+    content: "";
+    position: absolute;
+    left: 26px; right: 26px; top: 14px;
+    height: 8px;
+    background: #0B0F19;
+    border-radius: 4px;
+  }
+  .receipt-viewport {
+    position: absolute;
+    top: 314px;
+    left: 96px;
+    width: 662px;
+    height: 980px;
+    overflow: visible;
+    z-index: 4;
+  }
+  .receipt-half {
+    position: relative;
+    width: 662px;
+    background: #FFFFFF;
+    color: #111827;
+    padding: 36px 42px;
+    box-shadow: 0 22px 48px rgba(17,24,39,0.14);
+    border-left: 2px solid #E5E7EB;
+    border-right: 2px solid #E5E7EB;
+  }
+  #receipt-top {
+    border-top: 2px solid #E5E7EB;
+    border-radius: 6px 6px 0 0;
+    padding-bottom: 24px;
+  }
+  #receipt-bottom {
+    margin-top: -2px;
+    padding-top: 26px;
+    border-bottom: 2px solid #E5E7EB;
+    border-radius: 0 0 8px 8px;
+  }
+  .receipt-brand {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    color: #374151;
+    padding-bottom: 18px;
+    border-bottom: 3px dashed #D1D5DB;
+    margin-bottom: 22px;
+  }
+  .r-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px dashed #E5E7EB;
+    opacity: 0.96;
+  }
+  .r-name { font-size: 32px; font-weight: 800; color: #111827; }
+  .r-sub { font-size: 21px; font-weight: 600; color: #6B7280; margin-top: 4px; }
+  .r-price { font-size: 36px; font-weight: 900; color: #DC2626; }
+  .r-total-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #FEF2F2;
+    border: 3px solid #FCA5A5;
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-top: 10px;
+  }
+  .r-total-lbl { font-size: 28px; font-weight: 800; color: #991B1B; }
+  .r-total-val { font-size: 50px; font-weight: 900; color: #DC2626; }
+
+  #cancelled-stamp {
+    position: absolute;
+    top: 250px;
+    left: 62px;
+    width: 540px;
+    padding: 22px 0;
+    text-align: center;
+    font-size: 74px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    color: #DC2626;
+    border: 12px solid #DC2626;
+    border-radius: 18px;
+    background: rgba(254, 242, 242, 0.90);
+    box-shadow: 0 18px 42px rgba(220, 38, 38, 0.28);
+    z-index: 20;
+    opacity: 0;
+  }
+
+  /* ================= ACT 2: APPLE-CLEAN STUDIO + ODOMETER ================= */
+  #act2 {
+    background: linear-gradient(165deg, #FFFFFF 0%, #EEF4FF 60%, #E0F2FE 100%);
+    color: #0F172A;
+  }
+  .mac-window {
+    position: absolute;
+    top: 275px;
+    left: 60px;
+    width: 960px;
+    background: #FFFFFF;
+    border-radius: 28px;
+    border: 2px solid #CBD5E1;
+    box-shadow: 0 28px 60px rgba(15, 23, 42, 0.12);
+    overflow: hidden;
+  }
+  .mac-bar {
+    height: 62px;
+    background: #F8FAFC;
+    border-bottom: 2px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 12px;
+  }
+  .mac-dot { width: 18px; height: 18px; border-radius: 50%; }
+  .mac-title {
+    margin-left: 16px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #475569;
+    letter-spacing: 0.04em;
+  }
+  .studio-grid {
+    padding: 36px 34px 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .mod-tile {
+    background: #F8FAFC;
+    border: 2px solid #E2E8F0;
+    border-radius: 20px;
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0;
+  }
+  .mod-tag { font-size: 20px; font-weight: 800; letter-spacing: 0.08em; }
+  .mod-name { font-size: 34px; font-weight: 900; color: #0F172A; }
+  .mod-desc { font-size: 22px; font-weight: 600; color: #64748B; }
+
+  .odometer-card {
+    position: absolute;
+    top: 860px;
+    left: 60px;
+    width: 960px;
+    background: #0F172A;
+    color: #FFFFFF;
+    border-radius: 28px;
+    padding: 36px 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 24px 54px rgba(15, 23, 42, 0.24);
+  }
+  .odo-label { font-size: 26px; font-weight: 800; letter-spacing: 0.1em; color: #94A3B8; }
+  .odo-sub { font-size: 24px; font-weight: 700; color: #34D399; margin-top: 8px; opacity: 0; }
+  #odo-num {
+    font-size: 108px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: #FB7185;
+    line-height: 1;
+  }
+
+  /* ================= ACT 3: FASTER-WHISPER NLE TIMELINE ================= */
+  #act3 {
+    background-color: #0E131F;
+    color: #F8FAFC;
+  }
+  .whisper-box {
+    position: absolute;
+    top: 300px;
+    left: 60px;
+    width: 960px;
+    background: #172033;
+    border: 2px solid #2A3856;
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+  }
+  .w-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .w-chip {
+    padding: 14px 22px;
+    border-radius: 14px;
+    background: #1E293B;
+    border: 2px solid #334155;
+    font-size: 32px;
+    font-weight: 800;
+    color: #94A3B8;
+  }
+  .w-chip.active {
+    background: #06B6D4;
+    border-color: #67E8F9;
+    color: #082F49;
+  }
+  .nle-panel {
+    position: absolute;
+    top: 635px;
+    left: 60px;
+    width: 960px;
+    background: #131B2C;
+    border: 2px solid #2A3856;
+    border-radius: 24px;
+    padding: 28px 32px 34px;
+  }
+  .nle-track {
+    position: relative;
+    height: 118px;
+    background: #0B101B;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    gap: 8px;
+    overflow: hidden;
+    margin-top: 18px;
+  }
+  .clip-seg {
+    height: 92px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #06B6D4 0%, #0284C7 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    color: #082F49;
+    flex-shrink: 0;
+  }
+  .gap-seg {
+    height: 92px;
+    border-radius: 10px;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(244, 63, 94, 0.35),
+      rgba(244, 63, 94, 0.35) 12px,
+      rgba(136, 19, 55, 0.55) 12px,
+      rgba(136, 19, 55, 0.55) 24px
+    );
+    border: 2px dashed #FB7185;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    color: #FDA4AF;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  #scissor-blade {
+    position: absolute;
+    top: -10px;
+    left: 240px;
+    width: 4px;
+    height: 140px;
+    background: #FACC15;
+    box-shadow: 0 0 18px #FACC15;
+    z-index: 10;
+  }
+  .compare-strip {
+    position: absolute;
+    top: 980px;
+    left: 60px;
+    width: 960px;
+    display: flex;
+    gap: 20px;
+  }
+  .cmp-box {
+    flex: 1;
+    border-radius: 20px;
+    padding: 26px 28px;
+  }
+
+  /* ================= ACT 4: HYPERFRAMES LIVE CODE -> VIDEO ================= */
+  #act4 {
+    background-color: #FAF8F3;
+    color: #18181B;
+  }
+  .vscode-card {
+    position: absolute;
+    top: 295px;
+    left: 60px;
+    width: 960px;
+    background: #181825;
+    border-radius: 24px;
+    border: 2px solid #313244;
+    overflow: hidden;
+    box-shadow: 0 22px 48px rgba(24, 24, 37, 0.18);
+  }
+  .vscode-bar {
+    height: 54px;
+    background: #11111B;
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    gap: 10px;
+    color: #A6ADC8;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .code-body {
+    padding: 28px 34px;
+    font-size: 28px;
+    line-height: 1.55;
+    color: #CDD6F4;
+    min-height: 270px;
+    white-space: pre;
+  }
+  .kw { color: #CBA6F7; font-weight: 700; }
+  .fn { color: #89B4FA; }
+  .str { color: #A6E3A1; }
+  .num { color: #FAB387; }
+  .cmt { color: #6C7086; }
+
+  .hf-preview {
+    position: absolute;
+    top: 735px;
+    left: 60px;
+    width: 960px;
+    height: 455px;
+    background: #FFFFFF;
+    border: 3px solid #DDD6FE;
+    border-radius: 26px;
+    padding: 32px 38px;
+    box-shadow: 0 24px 54px rgba(124, 58, 237, 0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .chart-stage {
+    position: relative;
+    height: 265px;
+    display: flex;
+    align-items: flex-end;
+    gap: 36px;
+    padding: 0 28px;
+    border-bottom: 3px solid #E2E8F0;
+  }
+  .hf-bar {
+    flex: 1;
+    border-radius: 16px 16px 4px 4px;
+    transform-origin: bottom center;
+  }
+
+  /* ================= ACT 5: EARSHOT TACTILE DRUM-PAD SAMPLER ================= */
+  #act5 {
+    background-color: #FFF6EC;
+    color: #18181B;
+  }
+  .sampler-chassis {
+    position: absolute;
+    top: 295px;
+    left: 60px;
+    width: 960px;
+    background: #1C1917;
+    border-radius: 32px;
+    padding: 34px;
+    box-shadow: 0 30px 64px rgba(28, 25, 23, 0.26);
+    border: 3px solid #44403C;
+  }
+  .lcd-strip {
+    background: #0C0A09;
+    border: 2px solid #292524;
+    border-radius: 16px;
+    padding: 18px 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+  }
+  .pad-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  .drum-pad {
+    height: 190px;
+    border-radius: 22px;
+    background: #292524;
+    border: 3px solid #57534E;
+    box-shadow: 0 12px 0 #0C0A09;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #E7E5E4;
+  }
+  .pad-idx { font-size: 22px; font-weight: 800; opacity: 0.7; }
+  .pad-name { font-size: 42px; font-weight: 900; letter-spacing: 0.03em; }
+  .spec-row {
+    margin-top: 28px;
+    height: 110px;
+    background: #0C0A09;
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .eq-led {
+    flex: 1;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #FB923C 0%, #F97316 55%, #FACC15 100%);
+    transform-origin: bottom center;
+  }
+
+  /* ================= ACT 6: FFMPEG BEFORE/AFTER WIPE + VOICE EQ ================= */
+  #act6 {
+    background-color: #0D1526;
+    color: #F8FAFC;
+  }
+  .wipe-card {
+    position: absolute;
+    top: 295px;
+    left: 60px;
+    width: 960px;
+    height: 430px;
+    border-radius: 26px;
+    overflow: hidden;
+    border: 3px solid #334155;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42);
+  }
+  .wipe-layer {
+    position: absolute;
+    inset: 0;
+  }
+  #wipe-after {
+    clip-path: inset(0 82% 0 0);
+  }
+  #wipe-handle {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 18%;
+    width: 6px;
+    background: #FFFFFF;
+    box-shadow: 0 0 22px rgba(255,255,255,0.9);
+    z-index: 10;
+  }
+  .wipe-knob {
+    position: absolute;
+    top: 50%;
+    left: -30px;
+    margin-top: -32px;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: #0F172A;
+    font-size: 24px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .eq-card {
+    position: absolute;
+    top: 765px;
+    left: 60px;
+    width: 960px;
+    height: 410px;
+    background: #142038;
+    border: 2px solid #2B3D5E;
+    border-radius: 26px;
+    padding: 30px 36px;
+  }
+
+  /* ================= ACT 7: SAVE THIS ₹0 STACK FINALE ================= */
+  #act7 {
+    background: linear-gradient(175deg, #FEF9E7 0%, #FFFBEB 55%, #ECFDF5 100%);
+    color: #111827;
+  }
+  .stack-card {
+    position: absolute;
+    top: 265px;
+    left: 60px;
+    width: 960px;
+    background: #FFFFFF;
+    border: 3px solid #111827;
+    border-radius: 30px;
+    padding: 32px 36px;
+    box-shadow: 12px 12px 0 #111827;
+  }
+  .stack-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 22px;
+    border-radius: 18px;
+    background: #F9FAFB;
+    border: 2px solid #E5E7EB;
+    margin-bottom: 16px;
+    opacity: 0;
+  }
+  .st-left { display: flex; align-items: center; gap: 18px; }
+  .st-num {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: #111827;
+    color: #FFFFFF;
+    font-size: 26px;
+    font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .st-name { font-size: 34px; font-weight: 900; color: #111827; }
+  .st-role { font-size: 22px; font-weight: 600; color: #6B7280; }
+  .st-free {
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: #D1FAE5;
+    color: #065F46;
+    font-size: 32px;
+    font-weight: 900;
+  }
+  .stack-total {
+    margin-top: 8px;
+    padding: 22px 28px;
+    border-radius: 18px;
+    background: #059669;
+    color: #FFFFFF;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 34px;
+    font-weight: 900;
+  }
+  .hero-ring {
+    position: absolute;
+    top: 1045px;
+    left: 315px;
+    width: 450px;
+    height: 450px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(251, 191, 36, 0.14) 55%, transparent 72%);
+    border: 4px dashed rgba(5, 150, 105, 0.35);
+  }
+  .follow-pill {
+    position: absolute;
+    top: 1505px;
+    left: 240px;
+    width: 600px;
+    text-align: center;
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: #111827;
+    color: #FDE047;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    box-shadow: 0 14px 32px rgba(17,24,39,0.25);
+  }
+  .host-callout {
+    position: absolute;
+    top: 1320px;
+    padding: 20px 28px;
+    border-radius: 22px;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.25;
+    max-width: 470px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+  }
+  .host-callout.left { left: 64px; }
+  .host-callout.right { right: 64px; }
+  .host-callout .hc-sub {
+    display: block;
+    font-size: 19px;
+    font-weight: 700;
+    opacity: 0.78;
+    margin-top: 6px;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+<div id="stage" data-composition-id="root" data-duration="44.6" data-fps="30" data-width="1080" data-height="1920">
+
+  <!-- ==================== ACT 1: RECEIPT RIP HOOK (0.0 - 5.8s) ==================== -->
+  <section id="act1" class="act dot-bg">
+    <div class="top-header">
+      <div class="pill" style="background:#FEE2E2; color:#B91C1C; border:2px solid #FCA5A5;">💸 STOP THE SUBSCRIPTION DRAIN</div>
+      <div class="act-title" style="color:#111827;">STOP PAYING ₹5,000/MO</div>
+    </div>
+
+    <div class="printer-slot"></div>
+    <div class="receipt-viewport">
+      <div id="receipt-wrap">
+        <div id="receipt-top" class="receipt-half">
+          <div class="receipt-brand mono">MONTHLY CREATOR BILL · INVOICE #2026</div>
+          <div class="r-row" id="r-row-1">
+            <div>
+              <div class="r-name">Adobe Premiere Pro</div>
+              <div class="r-sub">Creative Cloud Monthly</div>
+            </div>
+            <div class="r-price mono">₹1,999</div>
+          </div>
+          <div class="r-row" id="r-row-2">
+            <div>
+              <div class="r-name">ElevenLabs Voice API</div>
+              <div class="r-sub">Creator Plan · Monthly</div>
+            </div>
+            <div class="r-price mono">₹1,800</div>
+          </div>
+        </div>
+
+        <!-- Jagged SVG Tear Edge -->
+        <svg id="tear-zig" width="662" height="22" viewBox="0 0 662 22" style="display:block; position:relative; margin:-11px 0; z-index:8; opacity:0;">
+          <polyline points="0,11 22,2 44,20 66,3 88,19 110,2 132,20 154,3 176,19 198,2 220,20 242,3 264,19 286,2 308,20 330,3 352,19 374,2 396,20 418,3 440,19 462,2 484,20 506,3 528,19 550,2 572,20 594,3 616,19 638,2 662,11" fill="none" stroke="#DC2626" stroke-width="5" stroke-dasharray="10 6" />
+        </svg>
+
+        <div id="receipt-bottom" class="receipt-half">
+          <div class="r-row" id="r-row-3">
+            <div>
+              <div class="r-name">Stock SFX &amp; Music</div>
+              <div class="r-sub">Epidemic / Artlist License</div>
+            </div>
+            <div class="r-price mono">₹1,200</div>
+          </div>
+          <div class="r-total-box" id="r-total">
+            <div class="r-total-lbl">TOTAL / MONTH</div>
+            <div class="r-total-val mono">₹4,999</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cancelled-stamp" class="mono">CANCELLED</div>
+    </div>
+
+    <div class="host-callout left" style="background:#FFFFFF; border:3px solid #111827; color:#111827; box-shadow:8px 8px 0 #DC2626;">
+      "₹60,000/yr gone on subscriptions?!"
+      <span class="hc-sub mono" style="color:#DC2626;">WATCH WHAT REPLACES ALL 3 ➔</span>
+    </div>
+  </section>
+
+  <!-- ==================== ACT 2: BRIGHT STUDIO + ₹0 ODOMETER (5.8 - 11.9s) ==================== -->
+  <section id="act2" class="act dot-bg">
+    <div class="top-header">
+      <div class="pill" style="background:#D1FAE5; color:#065F46; border:2px solid #6EE7B7;">💻 100% LOCAL LAPTOP STUDIO</div>
+      <div class="act-title" style="color:#0F172A;">COMPLETE AI STUDIO</div>
+    </div>
+
+    <div class="mac-window" id="mac-win">
+      <div class="mac-bar">
+        <div class="mac-dot" style="background:#FF5F56;"></div>
+        <div class="mac-dot" style="background:#FFBD2E;"></div>
+        <div class="mac-dot" style="background:#27C93F;"></div>
+        <div class="mac-title mono">prompt-and-play / local-ai-editor</div>
+      </div>
+      <div class="studio-grid">
+        <div class="mod-tile" id="mod1" style="border-color:#67E8F9; background:#ECFEFF;">
+          <div class="mod-tag mono" style="color:#0891B2;">01 · TRANSCRIPTION</div>
+          <div class="mod-name">Faster-Whisper</div>
+          <div class="mod-desc">Word-level captions &amp; cuts</div>
+        </div>
+        <div class="mod-tile" id="mod2" style="border-color:#C4B5FD; background:#F5F3FF;">
+          <div class="mod-tag mono" style="color:#7C3AED;">02 · MOTION GRAPHICS</div>
+          <div class="mod-name">HyperFrames</div>
+          <div class="mod-desc">Code to crisp 1080p video</div>
+        </div>
+        <div class="mod-tile" id="mod3" style="border-color:#FDBA74; background:#FFF7ED;">
+          <div class="mod-tag mono" style="color:#EA580C;">03 · SOUND DESIGN</div>
+          <div class="mod-name">Earshot SFX</div>
+          <div class="mod-desc">922 local foley &amp; hits</div>
+        </div>
+        <div class="mod-tile" id="mod4" style="border-color:#6EE7B7; background:#ECFDF5;">
+          <div class="mod-tag mono" style="color:#059669;">04 · MASTERING</div>
+          <div class="mod-name">FFmpeg Engine</div>
+          <div class="mod-desc">Auto grade &amp; broadcast EQ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="odometer-card" id="odo-card">
+      <div>
+        <div class="odo-label mono">MONTHLY SOFTWARE COST</div>
+        <div class="odo-sub" id="odo-badge">✓ LITERALLY ZERO RUPEES · FOREVER</div>
+      </div>
+      <div id="odo-num" class="mono">₹5,000</div>
+    </div>
+
+    <div class="host-callout right" style="background:#FFFFFF; border:3px solid #059669; color:#0F172A; box-shadow:8px 8px 0 #10B981;">
+      "Everything runs locally on my laptop."
+      <span class="hc-sub mono" style="color:#059669;">4 FREE TOOLS · ZERO WATERMARKS</span>
+    </div>
+  </section>
+
+  <!-- ==================== ACT 3: FASTER-WHISPER NLE (11.9 - 18.0s) ==================== -->
+  <section id="act3" class="act dark-grid-bg">
+    <div class="top-header">
+      <div class="pill" style="background:rgba(6,182,212,0.18); color:#67E8F9; border:2px solid #06B6D4;">🎙️ TOOL 01 / 04 · LOCAL AI</div>
+      <div class="act-title" style="color:#FFFFFF;">FASTER-WHISPER</div>
+    </div>
+
+    <div class="whisper-box">
+      <div class="mono" style="font-size:22px; color:#67E8F9; font-weight:700;">LIVE WORD-LEVEL TIMESTAMPS (CPU / GPU · LOCAL)</div>
+      <div class="w-chip-row">
+        <div class="w-chip" id="wc1">FIRST</div>
+        <div class="w-chip" id="wc2">WORD-LEVEL</div>
+        <div class="w-chip" id="wc3">CAPTIONS</div>
+        <div class="w-chip" id="wc4">AND CUTS</div>
+        <div class="w-chip" id="wc5">SKIP APIS</div>
+        <div class="w-chip" id="wc6">₹0 LOCAL</div>
+      </div>
+    </div>
+
+    <div class="nle-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="mono" style="font-size:22px; color:#94A3B8; font-weight:700;">AUTO SILENCE TRIMMER · EDL TIMELINE</div>
+        <div id="snip-badge" class="mono" style="font-size:22px; font-weight:900; color:#FACC15;">✂️ SNIPPING DEAD AIR...</div>
+      </div>
+      <div class="nle-track">
+        <div class="clip-seg" style="width:190px;">SPEECH 01</div>
+        <div class="gap-seg" id="gap1" style="width:165px;">DEAD AIR</div>
+        <div class="clip-seg" style="width:210px;">SPEECH 02</div>
+        <div class="gap-seg" id="gap2" style="width:155px;">1.2s GAP</div>
+        <div class="clip-seg" style="width:200px;">SPEECH 03</div>
+        <div id="scissor-blade"></div>
+      </div>
+    </div>
+
+    <div class="compare-strip">
+      <div class="cmp-box" style="background:rgba(244,63,94,0.14); border:2px solid #F43F5E;">
+        <div class="mono" style="font-size:20px; color:#FDA4AF; font-weight:700;">CLOUD API</div>
+        <div style="font-size:40px; font-weight:900; color:#FB7185; text-decoration:line-through; margin-top:6px;">₹1,800 / MO</div>
+      </div>
+      <div class="cmp-box" style="background:rgba(16,185,129,0.16); border:2px solid #10B981;">
+        <div class="mono" style="font-size:20px; color:#6EE7B7; font-weight:700;">FASTER-WHISPER</div>
+        <div style="font-size:40px; font-weight:900; color:#34D399; margin-top:6px;">₹0 LOCAL ✓</div>
+      </div>
+    </div>
+
+    <div class="host-callout left" style="background:#172033; border:3px solid #06B6D4; color:#F8FAFC; box-shadow:8px 8px 0 #06B6D4;">
+      "Millisecond captions + auto-cuts — offline."
+      <span class="hc-sub mono" style="color:#67E8F9;">NO CLOUD API CREDITS NEEDED</span>
+    </div>
+  </section>
+
+  <!-- ==================== ACT 4: HYPERFRAMES CODE -> VIDEO (18.0 - 25.9s) ==================== -->
+  <section id="act4" class="act dot-bg">
+    <div class="top-header">
+      <div class="pill" style="background:#EDE9FE; color:#6D28D9; border:2px solid #C4B5FD;">🎬 TOOL 02 / 04 · MOTION ENGINE</div>
+      <div class="act-title" style="color:#18181B;">HYPERFRAMES</div>
+    </div>
+
+    <div class="vscode-card">
+      <div class="vscode-bar mono">
+        <div class="mac-dot" style="background:#F38BA8;"></div>
+        <div class="mac-dot" style="background:#F9E2AF;"></div>
+        <div class="mac-dot" style="background:#A6E3A1;"></div>
+        <span style="margin-left:14px;">scene.html — HyperFrames GSAP</span>
+      </div>
+      <div class="code-body mono" id="code-typer"></div>
+    </div>
+
+    <div style="position:absolute; top:668px; left:60px; width:960px; text-align:center;">
+      <span class="pill mono" style="background:#7C3AED; color:#FFFFFF; font-size:22px;">⚡ LIVE CODE ➔ CRISP 1080P VIDEO</span>
+    </div>
+
+    <div class="hf-preview">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:28px; font-weight:900; color:#1E1B4B;">LIVE 1080P RENDER PREVIEW</div>
+        <div id="hf-kpi" class="mono" style="padding:10px 20px; border-radius:12px; background:#ECFDF5; color:#047857; font-size:22px; font-weight:900; opacity:0;">1080P · 30FPS · ₹0</div>
+      </div>
+      <div class="chart-stage">
+        <div class="hf-bar" id="hb1" style="height:125px; background:linear-gradient(180deg,#8B5CF6,#6D28D9);"></div>
+        <div class="hf-bar" id="hb2" style="height:195px; background:linear-gradient(180deg,#38BDF8,#0284C7);"></div>
+        <div class="hf-bar" id="hb3" style="height:165px; background:linear-gradient(180deg,#A78BFA,#7C3AED);"></div>
+        <div class="hf-bar" id="hb4" style="height:245px; background:linear-gradient(180deg,#34D399,#059669);"></div>
+        <svg viewBox="0 0 860 240" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
+          <path id="hf-curve" d="M 80 185 Q 260 95 430 120 T 780 28" fill="none" stroke="#F59E0B" stroke-width="8" stroke-linecap="round" stroke-dasharray="900" stroke-dashoffset="900" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="host-callout right" style="background:#FFFFFF; border:3px solid #7C3AED; color:#18181B; box-shadow:8px 8px 0 #7C3AED;">
+      "Literally HTML + GSAP turned into crisp 1080p!"
+      <span class="hc-sub mono" style="color:#7C3AED;">ZERO AFTER EFFECTS LAG</span>
+    </div>
+  </section>
+
+  <!-- ==================== ACT 5: EARSHOT 4-PAD DRUM SAMPLER (25.9 - 33.4s) ==================== -->
+  <section id="act5" class="act dot-bg">
+    <div class="top-header">
+      <div class="pill" style="background:#FFEDD5; color:#C2410C; border:2px solid #FDBA74;">🔊 TOOL 03 / 04 · LOCAL FOLEY</div>
+      <div class="act-title" style="color:#1C1917;">EARSHOT SFX</div>
+    </div>
+
+    <div class="sampler-chassis">
+      <div class="lcd-strip mono">
+        <span style="color:#FB923C; font-size:24px; font-weight:900;">EARSHOT · 922 REAL SOUNDS</span>
+        <span id="lcd-active" style="color:#4ADE80; font-size:24px; font-weight:900;">READY · ₹0/MO</span>
+      </div>
+
+      <div class="pad-grid">
+        <div class="drum-pad" id="pad1">
+          <div class="pad-idx mono">PAD 01 · AIR</div>
+          <div class="pad-name">WHOOSH</div>
+        </div>
+        <div class="drum-pad" id="pad2">
+          <div class="pad-idx mono">PAD 02 · SWITCH</div>
+          <div class="pad-name">CLICK</div>
+        </div>
+        <div class="drum-pad" id="pad3">
+          <div class="pad-idx mono">PAD 03 · FOLEY</div>
+          <div class="pad-name">POP</div>
+        </div>
+        <div class="drum-pad" id="pad4">
+          <div class="pad-idx mono">PAD 04 · STUDIO</div>
+          <div class="pad-name">IMPACT</div>
+        </div>
+      </div>
+
+      <div class="spec-row" id="spec-row"></div>
+    </div>
+
+    <div class="host-callout left" style="top:1275px; background:#FFFFFF; border:3px solid #1C1917; color:#1C1917; box-shadow:8px 8px 0 #F97316;">
+      "Whooshes, clicks, pops — generated locally!"
+      <span class="hc-sub mono" style="color:#EA580C;">EARSHOT · 922 REAL FOLEY SOUNDS</span>
+    </div>
+  </section>
+
+  <!-- ==================== ACT 6: FFMPEG WIPE + VOICE EQ (33.4 - 39.2s) ==================== -->
+  <section id="act6" class="act dark-grid-bg">
+    <div class="top-header">
+      <div class="pill" style="background:rgba(16,185,129,0.18); color:#6EE7B7; border:2px solid #10B981;">⚙️ TOOL 04 / 04 · AUTOMATION</div>
+      <div class="act-title" style="color:#FFFFFF;">FFMPEG ENGINE</div>
+    </div>
+
+    <div class="wipe-card">
+      <!-- BEFORE: Flat dull raw studio frame -->
+      <div class="wipe-layer" style="background:linear-gradient(135deg,#4B5563 0%, #374151 55%, #1F2937 100%);">
+        <svg viewBox="0 0 960 430" width="960" height="430">
+          <circle cx="720" cy="125" r="78" fill="#6B7280" opacity="0.55" />
+          <polygon points="0,430 240,185 490,430" fill="#374151" />
+          <polygon points="340,430 640,130 960,430" fill="#2D3748" />
+          <rect x="64" y="42" width="230" height="54" rx="12" fill="rgba(17,24,39,0.75)" />
+          <text x="179" y="77" fill="#D1D5DB" font-size="24" font-weight="800" text-anchor="middle" font-family="monospace">RAW · FLAT</text>
+        </svg>
+      </div>
+      <!-- AFTER: Vibrant graded cinema frame -->
+      <div class="wipe-layer" id="wipe-after" style="background:linear-gradient(135deg,#0EA5E9 0%, #6366F1 48%, #EC4899 100%);">
+        <svg viewBox="0 0 960 430" width="960" height="430">
+          <circle cx="720" cy="125" r="78" fill="#FDE047" />
+          <polygon points="0,430 240,185 490,430" fill="#1E1B4B" />
+          <polygon points="340,430 640,130 960,430" fill="#0F172A" />
+          <rect x="64" y="42" width="290" height="54" rx="12" fill="#059669" />
+          <text x="209" y="77" fill="#FFFFFF" font-size="24" font-weight="900" text-anchor="middle" font-family="monospace">FFMPEG GRADED ✓</text>
+        </svg>
+      </div>
+      <div id="wipe-handle"><div class="wipe-knob">◀▶</div></div>
+    </div>
+
+    <div class="eq-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <div class="mono" style="font-size:24px; font-weight:900; color:#38BDF8;">BROADCAST VOICE MASTERING EQ</div>
+        <div id="eq-badge" class="mono" style="padding:8px 18px; border-radius:10px; background:#065F46; color:#6EE7B7; font-size:21px; font-weight:900;">-16 LUFS · +6dB AIR</div>
+      </div>
+      <svg viewBox="0 0 888 260" width="888" height="260">
+        <line x1="0" y1="65" x2="888" y2="65" stroke="#243554" stroke-width="2" />
+        <line x1="0" y1="130" x2="888" y2="130" stroke="#243554" stroke-width="2" />
+        <line x1="0" y1="195" x2="888" y2="195" stroke="#243554" stroke-width="2" />
+        <!-- Flat raw voice line -->
+        <path d="M 10 175 Q 240 165 440 185 T 878 215" fill="none" stroke="#FB923C" stroke-width="5" stroke-dasharray="10 8" opacity="0.65" />
+        <!-- Broadcast mastered bright presence curve -->
+        <path id="eq-bright" d="M 10 205 C 140 185, 220 120, 340 120 C 480 120, 560 55, 720 48 C 790 45, 840 60, 878 72" fill="none" stroke="#10B981" stroke-width="9" stroke-linecap="round" stroke-dasharray="1100" stroke-dashoffset="1100" />
+        <text x="20" y="248" fill="#64748B" font-size="20" font-family="monospace">100Hz</text>
+        <text x="410" y="248" fill="#64748B" font-size="20" font-family="monospace">1kHz</text>
+        <text x="795" y="248" fill="#6EE7B7" font-size="20" font-weight="700" font-family="monospace">6kHz AIR</text>
+      </svg>
+    </div>
+
+    <div class="host-callout right" style="background:#142038; border:3px solid #10B981; color:#F8FAFC; box-shadow:8px 8px 0 #10B981;">
+      "Auto color grade + broadcast vocal EQ in 1 command."
+      <span class="hc-sub mono" style="color:#6EE7B7;">100% AUTOMATED PIPELINE</span>
+    </div>
+  </section>
+
+  <!-- ==================== ACT 7: SAVE THIS ₹0 STACK FINALE (39.2 - 44.6s) ==================== -->
+  <section id="act7" class="act dot-bg">
+    <div class="top-header" style="top:78px;">
+      <div style="display:flex; width:100%; justify-content:space-between; align-items:center;">
+        <div class="pill" style="background:#D1FAE5; color:#065F46; border:2px solid #10B981;">✓ 100% FREE LOCAL STACK</div>
+        <div class="pill" style="background:#FEF08A; color:#854D0E; border:2px solid #EAB308;">🔖 SAVE THIS</div>
+      </div>
+      <div class="act-title" style="color:#111827; font-size:66px;">TOTAL BILL: ₹0 / MONTH</div>
+    </div>
+
+    <div class="stack-card">
+      <div class="stack-row" id="sr1">
+        <div class="st-left"><div class="st-num mono">01</div><div><div class="st-name">Faster-Whisper</div><div class="st-role">Word-Level Captions &amp; Cuts</div></div></div>
+        <div class="st-free mono">₹0</div>
+      </div>
+      <div class="stack-row" id="sr2">
+        <div class="st-left"><div class="st-num mono">02</div><div><div class="st-name">HyperFrames</div><div class="st-role">Animated Motion Graphics</div></div></div>
+        <div class="st-free mono">₹0</div>
+      </div>
+      <div class="stack-row" id="sr3">
+        <div class="st-left"><div class="st-num mono">03</div><div><div class="st-name">Earshot SFX</div><div class="st-role">922 Local Studio Sound FX</div></div></div>
+        <div class="st-free mono">₹0</div>
+      </div>
+      <div class="stack-row" id="sr4">
+        <div class="st-left"><div class="st-num mono">04</div><div><div class="st-name">FFmpeg</div><div class="st-role">Auto Grade &amp; Voice Master</div></div></div>
+        <div class="st-free mono">₹0</div>
+      </div>
+      <div class="stack-total">
+        <span>MONTHLY CREATOR BILL</span>
+        <span class="mono">₹0 / MO ✓</span>
+      </div>
+    </div>
+
+    <div class="hero-ring"></div>
+    <div class="follow-pill mono">★ PROMPT &amp; PLAY · BUILD YOURS ★</div>
+  </section>
+
+</div>
+
+<script>
+// Build 18 LED spectrum bars for Earshot Sampler
+const specRow = document.getElementById("spec-row");
+const ledBars = [];
+for (let i = 0; i < 18; i++) {
+  const b = document.createElement("div");
+  b.className = "eq-led";
+  b.style.height = "82px";
+  specRow.appendChild(b);
+  ledBars.push(b);
+}
+
+const fullCodeLines = [
+  '<span class="cmt">// Turn code into 1080p motion graphics</span>',
+  '<span class="kw">const</span> tl = <span class="fn">gsap.timeline</span>();',
+  'tl.<span class="fn">to</span>(<span class="str">".chart-bar"</span>, {',
+  '  <span class="fn">scaleY</span>: <span class="num">1</span>, <span class="fn">stagger</span>: <span class="num">0.12</span>',
+  '}); <span class="cmt">// Cost: ₹0/month</span>'
+];
+const rawPlainCode = [
+  '// Turn code into 1080p motion graphics',
+  'const tl = gsap.timeline();',
+  'tl.to(".chart-bar", {',
+  '  scaleY: 1, stagger: 0.12',
+  '}); // Cost: ₹0/month'
+].join('\n');
+
+const codeEl = document.getElementById("code-typer");
+const odoEl = document.getElementById("odo-num");
+const lcdEl = document.getElementById("lcd-active");
+const snipBadge = document.getElementById("snip-badge");
+
+// Deterministic GSAP Master Timeline (ZERO slow scale tweens on text containers!)
+const tl = gsap.timeline({ paused: true });
+
+// Initial states
+gsap.set(".act", { opacity: 0 });
+gsap.set("#act1", { opacity: 1 });
+gsap.set("#receipt-wrap", { y: -640 });
+gsap.set("#cancelled-stamp", { opacity: 0, rotation: -12, y: -60 });
+gsap.set("#mac-win", { y: 50, opacity: 0 });
+gsap.set("#odo-card", { y: 40, opacity: 0 });
+gsap.set(".hf-bar", { scaleY: 0.05 });
+
+// -------- ACT 1 (0.0 - 5.8s): Receipt Printing + Stamp + Rip --------
+tl.to("#receipt-wrap", { y: 0, duration: 1.15, ease: "power2.out" }, 0.02);
+tl.to("#r-row-1", { backgroundColor: "#FEF2F2", paddingLeft: 14, paddingRight: 14, borderRadius: 10, duration: 0.22 }, 2.25);
+tl.to("#r-row-2", { backgroundColor: "#FEF2F2", paddingLeft: 14, paddingRight: 14, borderRadius: 10, duration: 0.22 }, 3.75);
+tl.to("#r-row-3", { backgroundColor: "#FEF2F2", paddingLeft: 14, paddingRight: 14, borderRadius: 10, duration: 0.22 }, 4.55);
+tl.to("#cancelled-stamp", { opacity: 1, y: 0, duration: 0.18, ease: "power4.out" }, 4.85);
+tl.to("#tear-zig", { opacity: 1, duration: 0.08 }, 5.28);
+tl.to("#receipt-top", { x: -38, y: -42, rotation: -6, duration: 0.42, ease: "power2.in" }, 5.35);
+tl.to("#receipt-bottom", { x: 42, y: 78, rotation: 8, duration: 0.42, ease: "power2.in" }, 5.35);
+tl.to("#cancelled-stamp", { x: -24, y: -32, rotation: -17, duration: 0.42, ease: "power2.in" }, 5.35);
+
+// -------- ACT 2 (5.8 - 11.9s): Apple-Clean Studio + ₹5,000 -> ₹0 Odometer --------
+tl.set("#act1", { opacity: 0 }, 5.82);
+tl.set("#act2", { opacity: 1 }, 5.82);
+tl.to("#mac-win", { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 5.90);
+tl.to("#mod1", { opacity: 1, duration: 0.22 }, 6.35);
+tl.to("#mod2", { opacity: 1, duration: 0.22 }, 6.70);
+tl.to("#mod3", { opacity: 1, duration: 0.22 }, 7.05);
+tl.to("#mod4", { opacity: 1, duration: 0.22 }, 7.40);
+tl.to("#odo-card", { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 8.10);
+tl.to("#odo-badge", { opacity: 1, duration: 0.25 }, 10.75);
+
+// -------- ACT 3 (11.9 - 18.0s): Faster-Whisper NLE Auto-Snip --------
+tl.set("#act2", { opacity: 0 }, 11.90);
+tl.set("#act3", { opacity: 1 }, 11.90);
+tl.to("#scissor-blade", { left: 860, duration: 1.4, ease: "power1.inOut" }, 13.45);
+tl.to("#gap1", { width: 0, borderWidth: 0, opacity: 0, duration: 0.35, ease: "power3.inOut" }, 13.85);
+tl.to("#gap2", { width: 0, borderWidth: 0, opacity: 0, duration: 0.35, ease: "power3.inOut" }, 14.35);
+
+// -------- ACT 4 (18.0 - 25.9s): HyperFrames Split-Screen Code -> Video --------
+tl.set("#act3", { opacity: 0 }, 18.00);
+tl.set("#act4", { opacity: 1 }, 18.00);
+tl.to("#hb1", { scaleY: 1, duration: 0.55, ease: "back.out(1.4)" }, 22.35);
+tl.to("#hb2", { scaleY: 1, duration: 0.55, ease: "back.out(1.4)" }, 22.55);
+tl.to("#hb3", { scaleY: 1, duration: 0.55, ease: "back.out(1.4)" }, 22.75);
+tl.to("#hb4", { scaleY: 1, duration: 0.55, ease: "back.out(1.4)" }, 22.95);
+tl.to("#hf-curve", { strokeDashoffset: 0, duration: 1.15, ease: "power2.out" }, 23.25);
+tl.to("#hf-kpi", { opacity: 1, duration: 0.28 }, 23.00);
+
+// -------- ACT 5 (25.9 - 33.4s): Earshot 4-Pad Drum Sampler --------
+tl.set("#act4", { opacity: 0 }, 25.90);
+tl.set("#act5", { opacity: 1 }, 25.90);
+function hitPad(id, tHit, bg, border, txt) {
+  tl.to(id, { y: 9, backgroundColor: bg, borderColor: border, color: txt, boxShadow: "0 3px 0 #0C0A09", duration: 0.08 }, tHit);
+  tl.to(id, { y: 0, backgroundColor: "#292524", borderColor: "#57534E", color: "#E7E5E4", boxShadow: "0 12px 0 #0C0A09", duration: 0.45 }, tHit + 0.38);
+}
+hitPad("#pad1", 26.85, "#F97316", "#FDBA74", "#FFFFFF");
+hitPad("#pad2", 27.72, "#06B6D4", "#67E8F9", "#082F49");
+hitPad("#pad3", 28.58, "#EAB308", "#FEF08A", "#1C1917");
+hitPad("#pad4", 30.38, "#10B981", "#6EE7B7", "#022C22");
+
+// -------- ACT 6 (33.4 - 39.2s): FFmpeg Color Grade Wipe + Voice EQ --------
+tl.set("#act5", { opacity: 0 }, 33.45);
+tl.set("#act6", { opacity: 1 }, 33.45);
+tl.to("#wipe-after", { clipPath: "inset(0 12% 0 0)", duration: 1.55, ease: "power2.inOut" }, 34.75);
+tl.to("#wipe-handle", { left: "88%", duration: 1.55, ease: "power2.inOut" }, 34.75);
+tl.to("#eq-bright", { strokeDashoffset: 0, duration: 1.35, ease: "power2.out" }, 36.70);
+
+// -------- ACT 7 (39.2 - 44.6s): Save This ₹0 Stack Finale --------
+tl.set("#act6", { opacity: 0 }, 39.25);
+tl.set("#act7", { opacity: 1 }, 39.25);
+tl.to("#sr1", { opacity: 1, duration: 0.22 }, 39.35);
+tl.to("#sr2", { opacity: 1, duration: 0.22 }, 39.60);
+tl.to("#sr3", { opacity: 1, duration: 0.22 }, 39.85);
+tl.to("#sr4", { opacity: 1, duration: 0.22 }, 40.10);
+
+// Pad end to exact 44.6s
+tl.to({}, { duration: 0.01 }, 44.6);
+
+// Deterministic frame-state helper called at every seek time t
+function updateDynamicStates(t) {
+  // Act 2: Smooth rolling ₹5,000 -> ₹0 odometer (9.65s -> 10.75s)
+  if (t < 9.65) {
+    odoEl.textContent = "₹5,000";
+    odoEl.style.color = "#FB7185";
+  } else if (t < 10.75) {
+    const p = Math.min(1, Math.max(0, (t - 9.65) / 1.10));
+    const val = Math.round(5000 * (1 - p * p));
+    odoEl.textContent = "₹" + val.toLocaleString("en-IN");
+    odoEl.style.color = p > 0.7 ? "#34D399" : "#FBBF24";
+  } else {
+    odoEl.textContent = "₹0";
+    odoEl.style.color = "#34D399";
+  }
+
+  // Act 3: Whisper karaoke highlights synced to exact spoken words
+  const wTimes = [12.02, 12.66, 13.08, 13.78, 14.58, 16.12];
+  for (let i = 0; i < 6; i++) {
+    const el = document.getElementById("wc" + (i + 1));
+    if (t >= wTimes[i]) el.classList.add("active");
+    else el.classList.remove("active");
+  }
+  snipBadge.textContent = t >= 14.7 ? "✓ 2.1s DEAD AIR REMOVED" : "✂️ SNIPPING DEAD AIR...";
+  snipBadge.style.color = t >= 14.7 ? "#34D399" : "#FACC15";
+
+  // Act 4: Character-by-character live typing (18.55s -> 22.30s)
+  if (t >= 18.0 && t <= 26.2) {
+    const p = Math.min(1, Math.max(0, (t - 18.55) / 3.70));
+    if (p >= 1) {
+      codeEl.innerHTML = fullCodeLines.join('\n');
+    } else {
+      const nChars = Math.floor(rawPlainCode.length * p);
+      codeEl.textContent = rawPlainCode.slice(0, nChars) + "▌";
+    }
+  }
+
+  // Act 5: Live reactive 18-bar spectrum LEDs surging on each Earshot pad hit!
+  if (t >= 25.8 && t <= 33.6) {
+    const hits = [26.85, 27.72, 28.58, 30.38];
+    let energy = 0.22;
+    for (const h of hits) {
+      if (t >= h && t < h + 0.75) {
+        energy = Math.max(energy, 0.25 + 0.75 * Math.exp(-(t - h) * 4.5));
+      }
+    }
+    if (t >= 30.38) lcdEl.textContent = "PLAYING: IMPACT · ₹0";
+    else if (t >= 28.58) lcdEl.textContent = "PLAYING: CORK POP · ₹0";
+    else if (t >= 27.72) lcdEl.textContent = "PLAYING: KEY CLICK · ₹0";
+    else if (t >= 26.85) lcdEl.textContent = "PLAYING: WHOOSH · ₹0";
+    else lcdEl.textContent = "READY · ₹0/MO";
+
+    for (let i = 0; i < ledBars.length; i++) {
+      const wave = 0.45 + 0.55 * Math.abs(Math.sin(t * 14.0 + i * 0.62));
+      const sy = Math.min(1.0, Math.max(0.12, energy * wave));
+      ledBars[i].style.transform = `scaleY(${sy.toFixed(3)})`;
+    }
+  }
+}
+
+window.__seekTo = function(t) {
+  tl.time(t, false);
+  updateDynamicStates(t);
+};
+
+window.__timelines = window.__timelines || {};
+window.__timelines["root"] = tl;
+// Initialize frame 0
+window.__seekTo(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:05,540
+Stop paying 5,000 rupees a month for Premiere Pro, ElevenLabs, and stock sound effects.
+
+2
+00:00:06,080 --> 00:00:11,520
+I built a complete AI video editing studio on my laptop for literally zero rupees.
+
+3
+00:00:12,040 --> 00:00:17,640
+First, for word-level captions and cuts, I skip paid APIs and run Faster-Whisper locally for free.
+
+4
+00:00:18,160 --> 00:00:22,300
+Second, for animated motion graphics, charts, and overlays,
+
+5
+00:00:22,560 --> 00:00:25,620
+HyperFrames turns code into crisp 1080p video.
+
+6
+00:00:26,060 --> 00:00:29,100
+Third, for whooshes, clicks, and sound design,
+
+7
+00:00:29,100 --> 00:00:33,040
+Earshot generates studio SFX locally with zero subscriptions.
+
+8
+00:00:33,820 --> 00:00:38,980
+And FFmpeg handles cuts, color grading, and broadcast voice mastering automatically.
+
+9
+00:00:39,440 --> 00:00:44,160
+Total monthly bill? Zero rupees. Follow Prompt & Play to build yours.

@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:05,360
+Stop buying an 8GB GPU if you want to run local AI models. It's a trap.
+
+2
+00:00:05,860 --> 00:00:11,320
+Everyone buys the newer RTX 4060 8GB, thinking newer means faster.
+
+3
+00:00:11,780 --> 00:00:19,460
+Here is the truth. For LLMs like Llama and Qwen, VRAM capacity beats raw speed every single time.
+
+4
+00:00:19,720 --> 00:00:27,600
+On an 8GB 4060, a 14B model overflows into slow system RAM and crawls at 4 tokens per second.
+
+5
+00:00:27,600 --> 00:00:35,040
+On a cheaper RTX 3060 12GB, the whole model fits inside VRAM and flies 4 times faster.
+
+6
+00:00:35,540 --> 00:00:40,440
+For local AI, always buy VRAM first. Save this before your next GPU upgrade.

@@ -1,0 +1,48 @@
+# Python virtual environments & caches
+.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Raw footage, reference videos, B-rolls, and raw/rendered audio (keep off GitHub!)
+raw footage/
+references/*.mp4
+references/*.mov
+references/*.mkv
+B-rolls/
+raw audio/
+output audio/
+
+# Large rendered outputs, intermediate work frames, and Blender binaries
+output/*.mp4
+output/*.mov
+output/*.mkv
+output/*.blend
+output/*.blend1
+output/work/
+output/bmad_project/assets/*.mp4
+output/bmad_project/assets/*.wav
+output/bmad_project/assets/*.mp3
+output/bmad_project/.hyperframes/
+output/short1_editorial_project/.hyperframes/
+
+# Cloned third-party tool repos & AI model weights (re-installed via setup script!)
+tools/sadtalker/
+tools/hyperframes/
+tools/video-use/
+tools/herk-edit-kit/
+tools/claude-video-effects/
+tools/earshot/
+tools/faster-whisper/
+*.safetensors
+*.pth
+*.pth.tar
+*.onnx
+*.ckpt
+*.bin
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

@@ -1,0 +1,1 @@
+/home/ved-kumar/Documents/AI_EDITOR/AGENTS.md
