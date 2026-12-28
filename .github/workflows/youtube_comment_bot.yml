@@ -1,0 +1,49 @@
+name: YouTube Comment Auto-Replier
+
+on:
+  schedule:
+    # Runs every 15 minutes (well within YouTube Data API's free 10,000 units/day quota)
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview matches without posting replies"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.YOUTUBE_TOKEN_B64 != '' }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install YouTube Data API client
+        run: pip install google-api-python-client google-auth-oauthlib google-auth-httplib2
+
+      - name: Run YouTube comment auto-replier
+        env:
+          YOUTUBE_TOKEN_B64: ${{ secrets.YOUTUBE_TOKEN_B64 }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python automation/youtube_comment_bot.py --dry-run
+          else
+            python automation/youtube_comment_bot.py
+          fi
+
+      - name: Save replied comment IDs
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "prompt-and-play-bot"
+          git config user.email "actions@github.com"
+          git add automation/replied_ids.json || true
+          git diff --cached --quiet || (git commit -m "chore(bot): update replied YouTube comment IDs" && git push)
