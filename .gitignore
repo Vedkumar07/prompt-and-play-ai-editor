@@ -41,6 +41,11 @@ tools/faster-whisper/
 *.ckpt
 *.bin
 
+# YouTube OAuth secrets (NEVER commit!)
+automation/client_secret.json
+automation/token.json
+*client_secret*.json
+
 # OS / editor noise
 .DS_Store
 Thumbs.db
