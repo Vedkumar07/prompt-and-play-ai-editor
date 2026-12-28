@@ -1,0 +1,17 @@
+{
+  "check_latest_videos": 10,
+  "max_comments_per_video": 50,
+  "triggers": [
+    {
+      "name": "short3_rally_12_words",
+      "video_id": "*",
+      "keywords": ["rally"],
+      "replies": [
+        "Here are all 12 words to paste into any AI 3D tool:\n1. Procedural noise\n2. Normal maps\n3. Roughness map\n4. Ambient occlusion\n5. HDRI sky\n6. Soft shadows\n7. Planar reflection\n8. Subsurface scattering\n9. Particles\n10. Volumetric fog\n11. Motion blur\n12. Color grade\n\nWhich layer made the biggest jump for you?",
+        "Got you! Paste these 12 real 3D terms into your prompt:\nProcedural noise, Normal maps, Roughness map, Ambient occlusion, HDRI sky, Soft shadows, Planar reflection, Subsurface scattering, Particles, Volumetric fog, Motion blur, Color grade.\n\nWhich one stood out most?",
+        "Here's the exact 12-word stack from the video:\nProcedural noise -> Normal maps -> Roughness map -> Ambient occlusion -> HDRI sky -> Soft shadows -> Planar reflection -> Subsurface scattering -> Particles -> Volumetric fog -> Motion blur -> Color grade.\n\nTrying this in Blender or Three.js?",
+        "Sent! Drop these 12 rendering terms into your AI prompt:\n1) Procedural noise 2) Normal maps 3) Roughness map 4) Ambient occlusion 5) HDRI sky 6) Soft shadows 7) Planar reflection 8) Subsurface scattering 9) Particles 10) Volumetric fog 11) Motion blur 12) Color grade.\n\nLet me know how your scene turns out!"
+      ]
+    }
+  ]
+}
